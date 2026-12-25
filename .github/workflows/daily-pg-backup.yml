@@ -1,0 +1,26 @@
+name: Daily Encrypted Postgres Backup to Bucket-Locked R2
+
+on:
+  schedule:
+    # 03:00 Asia/Dhaka (21:00 UTC)
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL 16 client & AWS CLI
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-16 gnupg awscli
+      - name: Run encrypted pg_dump to R2 backups/ prefix
+        env:
+          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BACKUP_BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
+          R2_BACKUP_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          R2_BACKUP_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+        run: bash scripts/backup-pg-to-r2.sh

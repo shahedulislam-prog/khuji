@@ -1,0 +1,915 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "gulshan",
+        "name_en": "Gulshan",
+        "name_bn": "গুলশান"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.408,
+              23.773
+            ],
+            [
+              90.425,
+              23.773
+            ],
+            [
+              90.425,
+              23.805
+            ],
+            [
+              90.408,
+              23.805
+            ],
+            [
+              90.408,
+              23.773
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "banani",
+        "name_en": "Banani",
+        "name_bn": "বনানী"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.398,
+              23.784
+            ],
+            [
+              90.412,
+              23.784
+            ],
+            [
+              90.412,
+              23.803
+            ],
+            [
+              90.398,
+              23.803
+            ],
+            [
+              90.398,
+              23.784
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "dhanmondi",
+        "name_en": "Dhanmondi",
+        "name_bn": "ধানমন্ডি"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.365,
+              23.733
+            ],
+            [
+              90.386,
+              23.733
+            ],
+            [
+              90.386,
+              23.758
+            ],
+            [
+              90.365,
+              23.758
+            ],
+            [
+              90.365,
+              23.733
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "uttara",
+        "name_en": "Uttara",
+        "name_bn": "উত্তরা"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.375,
+              23.855
+            ],
+            [
+              90.415,
+              23.855
+            ],
+            [
+              90.415,
+              23.895
+            ],
+            [
+              90.375,
+              23.895
+            ],
+            [
+              90.375,
+              23.855
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "mirpur",
+        "name_en": "Mirpur",
+        "name_bn": "মিরপুর"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.345,
+              23.785
+            ],
+            [
+              90.385,
+              23.785
+            ],
+            [
+              90.385,
+              23.835
+            ],
+            [
+              90.345,
+              23.835
+            ],
+            [
+              90.345,
+              23.785
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "mohammadpur",
+        "name_en": "Mohammadpur",
+        "name_bn": "মোহাম্মদপুর"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.348,
+              23.752
+            ],
+            [
+              90.372,
+              23.752
+            ],
+            [
+              90.372,
+              23.778
+            ],
+            [
+              90.348,
+              23.778
+            ],
+            [
+              90.348,
+              23.752
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "bashundhara",
+        "name_en": "Bashundhara R/A",
+        "name_bn": "বসুন্ধরা"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.422,
+              23.805
+            ],
+            [
+              90.455,
+              23.805
+            ],
+            [
+              90.455,
+              23.832
+            ],
+            [
+              90.422,
+              23.832
+            ],
+            [
+              90.422,
+              23.805
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "baridhara",
+        "name_en": "Baridhara",
+        "name_bn": "বারিধারা"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.416,
+              23.798
+            ],
+            [
+              90.428,
+              23.798
+            ],
+            [
+              90.428,
+              23.816
+            ],
+            [
+              90.416,
+              23.816
+            ],
+            [
+              90.416,
+              23.798
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "badda",
+        "name_en": "Badda",
+        "name_bn": "বাড্ডা"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.422,
+              23.768
+            ],
+            [
+              90.445,
+              23.768
+            ],
+            [
+              90.445,
+              23.798
+            ],
+            [
+              90.422,
+              23.798
+            ],
+            [
+              90.422,
+              23.768
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "rampura",
+        "name_en": "Rampura",
+        "name_bn": "রামপুরা"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.412,
+              23.755
+            ],
+            [
+              90.432,
+              23.755
+            ],
+            [
+              90.432,
+              23.772
+            ],
+            [
+              90.412,
+              23.772
+            ],
+            [
+              90.412,
+              23.755
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "khilgaon",
+        "name_en": "Khilgaon",
+        "name_bn": "খিলগাঁও"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.418,
+              23.742
+            ],
+            [
+              90.448,
+              23.742
+            ],
+            [
+              90.448,
+              23.762
+            ],
+            [
+              90.418,
+              23.762
+            ],
+            [
+              90.418,
+              23.742
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "tejgaon",
+        "name_en": "Tejgaon",
+        "name_bn": "তেজগাঁও"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.388,
+              23.752
+            ],
+            [
+              90.412,
+              23.752
+            ],
+            [
+              90.412,
+              23.778
+            ],
+            [
+              90.388,
+              23.778
+            ],
+            [
+              90.388,
+              23.752
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "farmgate",
+        "name_en": "Farmgate",
+        "name_bn": "ফার্মগেট"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.382,
+              23.75
+            ],
+            [
+              90.395,
+              23.75
+            ],
+            [
+              90.395,
+              23.765
+            ],
+            [
+              90.382,
+              23.765
+            ],
+            [
+              90.382,
+              23.75
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "shahbagh",
+        "name_en": "Shahbagh",
+        "name_bn": "শাহবাগ"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.388,
+              23.732
+            ],
+            [
+              90.405,
+              23.732
+            ],
+            [
+              90.405,
+              23.748
+            ],
+            [
+              90.388,
+              23.748
+            ],
+            [
+              90.388,
+              23.732
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "ramna",
+        "name_en": "Ramna / Baily Road",
+        "name_bn": "রমনা / বেইলি রোড"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.402,
+              23.738
+            ],
+            [
+              90.418,
+              23.738
+            ],
+            [
+              90.418,
+              23.752
+            ],
+            [
+              90.402,
+              23.752
+            ],
+            [
+              90.402,
+              23.738
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "motijheel",
+        "name_en": "Motijheel",
+        "name_bn": "মতিঝিল"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.412,
+              23.722
+            ],
+            [
+              90.43,
+              23.722
+            ],
+            [
+              90.43,
+              23.739
+            ],
+            [
+              90.412,
+              23.739
+            ],
+            [
+              90.412,
+              23.722
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "paltan",
+        "name_en": "Paltan",
+        "name_bn": "পল্টন"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.405,
+              23.728
+            ],
+            [
+              90.418,
+              23.728
+            ],
+            [
+              90.418,
+              23.742
+            ],
+            [
+              90.405,
+              23.742
+            ],
+            [
+              90.405,
+              23.728
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "wari",
+        "name_en": "Wari",
+        "name_bn": "ওয়ারী"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.412,
+              23.712
+            ],
+            [
+              90.426,
+              23.712
+            ],
+            [
+              90.426,
+              23.725
+            ],
+            [
+              90.412,
+              23.725
+            ],
+            [
+              90.412,
+              23.712
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "lalbagh",
+        "name_en": "Lalbagh",
+        "name_bn": "লালবাগ"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.378,
+              23.712
+            ],
+            [
+              90.396,
+              23.712
+            ],
+            [
+              90.396,
+              23.728
+            ],
+            [
+              90.378,
+              23.728
+            ],
+            [
+              90.378,
+              23.712
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "kotwali",
+        "name_en": "Old Dhaka / Kotwali",
+        "name_bn": "কোতোয়ালী"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.396,
+              23.705
+            ],
+            [
+              90.415,
+              23.705
+            ],
+            [
+              90.415,
+              23.722
+            ],
+            [
+              90.396,
+              23.722
+            ],
+            [
+              90.396,
+              23.705
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "kalabagan",
+        "name_en": "Kalabagan",
+        "name_bn": "কলাবাগান"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.378,
+              23.744
+            ],
+            [
+              90.39,
+              23.744
+            ],
+            [
+              90.39,
+              23.754
+            ],
+            [
+              90.378,
+              23.754
+            ],
+            [
+              90.378,
+              23.744
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "new-market",
+        "name_en": "New Market",
+        "name_bn": "নিউ মার্কেট"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.378,
+              23.728
+            ],
+            [
+              90.39,
+              23.728
+            ],
+            [
+              90.39,
+              23.74
+            ],
+            [
+              90.378,
+              23.74
+            ],
+            [
+              90.378,
+              23.728
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "cantonment",
+        "name_en": "Cantonment",
+        "name_bn": "ক্যান্টনমেন্ট"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.382,
+              23.795
+            ],
+            [
+              90.412,
+              23.795
+            ],
+            [
+              90.412,
+              23.835
+            ],
+            [
+              90.382,
+              23.835
+            ],
+            [
+              90.382,
+              23.795
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "kafrul",
+        "name_en": "Kafrul",
+        "name_bn": "কাফরুল"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.37,
+              23.78
+            ],
+            [
+              90.392,
+              23.78
+            ],
+            [
+              90.392,
+              23.805
+            ],
+            [
+              90.37,
+              23.805
+            ],
+            [
+              90.37,
+              23.78
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "pallabi",
+        "name_en": "Pallabi",
+        "name_bn": "পল্লবী"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.355,
+              23.818
+            ],
+            [
+              90.382,
+              23.818
+            ],
+            [
+              90.382,
+              23.845
+            ],
+            [
+              90.355,
+              23.845
+            ],
+            [
+              90.355,
+              23.818
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "slug": "tongi",
+        "name_en": "Tongi",
+        "name_bn": "টঙ্গী"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              90.382,
+              23.882
+            ],
+            [
+              90.428,
+              23.882
+            ],
+            [
+              90.428,
+              23.922
+            ],
+            [
+              90.382,
+              23.922
+            ],
+            [
+              90.382,
+              23.882
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

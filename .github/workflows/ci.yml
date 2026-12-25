@@ -1,0 +1,32 @@
+name: KHUJI CI (Typecheck, Lint, Unit & Tenant Isolation Tests)
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Run Vitest suite (Bengali normalizer, Bayesian, PII scrubber, Tenant isolation)
+        run: pnpm test
+      - name: Validate config JSON & Python OSM seeder syntax
+        run: |
+          python3 -m json.tool config/banglish-synonyms.json > /dev/null
+          python3 -m json.tool config/dhaka-42-thanas.geojson > /dev/null
+          python3 -m json.tool config/takedowns.json > /dev/null
+          python3 -m py_compile scripts/seed-dhaka-osm.py

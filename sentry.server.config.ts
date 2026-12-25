@@ -1,6 +1,13 @@
 import * as Sentry from "@sentry/nextjs";
+import { scrubPiiDeep } from "@/lib/privacy";
 
-Sentry.init({
-  dsn: process.env.SENTRY_DSN,
-  tracesSampleRate: 1,
-});
+if (process.env.SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    sendDefaultPii: false,
+    tracesSampleRate: 0.1, // Stays cleanly under Sentry Free 5,000 events/month
+    beforeSend(event) {
+      return scrubPiiDeep(event);
+    },
+  });
+}

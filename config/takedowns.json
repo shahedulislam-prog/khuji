@@ -1,0 +1,5 @@
+{
+  "description": "Git-tracked suppression list respected by OSM/Overture ingestion scripts.",
+  "suppressed_external_ids": [],
+  "suppressed_slugs": []
+}

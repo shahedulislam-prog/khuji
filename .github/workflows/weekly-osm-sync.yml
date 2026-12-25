@@ -1,0 +1,22 @@
+name: Weekly Dhaka OSM Overpass Ingestion (with 5% Shrink Guardrail)
+
+on:
+  schedule:
+    - cron: "0 22 * * 0"
+  workflow_dispatch:
+
+jobs:
+  sync-osm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install psycopg[binary] requests
+      - name: Run Dhaka OSM Seeder
+        env:
+          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+          KHUJI_VERTICAL: "dining"
+        run: python3 scripts/seed-dhaka-osm.py

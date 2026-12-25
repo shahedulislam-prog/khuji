@@ -2,7 +2,7 @@
   "name": "khuji",
   "version": "0.1.0-beta.1",
   "private": true,
-  "description": "KHUJI - Verified Local Trust Engine &amp; B2B Customer Intelligence SaaS for Bangladesh",
+  "description": "KHUJI - Verified Local Trust Engine & B2B Customer Intelligence SaaS for Bangladesh",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
