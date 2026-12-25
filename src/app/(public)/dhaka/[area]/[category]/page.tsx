@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { searchBusinesses } from "@/modules/directory/service";
 import { DhakaMapView } from "@/components/DhakaMapView";
+import { AreaSearchControls } from "@/components/AreaSearchControls";
 
 export const revalidate = 300; // Cookie-free ISR (5 minutes)
 
@@ -54,6 +54,7 @@ export default async function AreaCategoryPage({
     .map((i) => ({
       slug: i.slug,
       nameEn: i.nameEn,
+      nameBn: i.nameBn,
       lat: i.lat,
       lng: i.lng,
       bayesianScore: i.bayesianScore,
@@ -82,43 +83,12 @@ export default async function AreaCategoryPage({
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {items.map((biz) => (
-          <div
-            key={biz.id}
-            className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-          >
-            <div>
-              <div className="flex items-start justify-between gap-2">
-                <Link href={`/p/${biz.slug}`} className="text-base font-bold text-slate-900 hover:text-brand-700">
-                  {biz.nameEn}
-                  {biz.nameBn && <span className="ml-2 text-sm font-normal text-slate-500">{biz.nameBn}</span>}
-                </Link>
-                <span className="rounded-lg bg-brand-50 px-2 py-1 text-xs font-bold text-brand-800">
-                  {biz.bayesianScore.toFixed(1)} ★
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-slate-600">{biz.addressEn ?? biz.areaSlug}</p>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
-              <span>
-                {biz.ratingCount} reviews ({biz.verifiedRatingCount} verified)
-              </span>
-              {biz.googleMapsUrl && (
-                <a
-                  href={biz.googleMapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-brand-700 hover:underline"
-                >
-                  Directions ↗
-                </a>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
+      <AreaSearchControls
+        initialItems={items}
+        areaSlug={area}
+        categorySlug={category}
+        initialQuery={sp.q ?? ""}
+      />
     </div>
   );
 }

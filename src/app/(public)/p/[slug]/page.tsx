@@ -1,6 +1,8 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { getBusinessBySlug } from "@/modules/directory/service";
 import { ReviewComposerIsland } from "@/components/ReviewComposerIsland";
+import { OpenStatusBadge } from "@/components/OpenStatusBadge";
+import { LocalizedBusinessName } from "@/components/LocalizedBusinessName";
 
 export const revalidate = 300;
 
@@ -61,8 +63,10 @@ export default async function BusinessProfilePage({
             <p className="text-xs font-semibold uppercase text-brand-700">
               {business.areaSlug} · {business.categorySlug}
             </p>
-            <h1 className="mt-1 text-2xl font-extrabold text-slate-900">{business.nameEn}</h1>
-            {business.nameBn && <p className="text-base text-slate-600">{business.nameBn}</p>}
+            <h1 className="mt-1 text-2xl font-extrabold text-slate-900">
+              <LocalizedBusinessName nameEn={business.nameEn} nameBn={business.nameBn} />
+            </h1>
+            <OpenStatusBadge businessId={business.id} />
             <p className="mt-2 text-sm text-slate-600">{business.addressEn ?? "Dhaka, Bangladesh"}</p>
           </div>
           <div className="rounded-xl bg-brand-50 px-4 py-3 text-right">
@@ -76,6 +80,10 @@ export default async function BusinessProfilePage({
 
       <ReviewComposerIsland
         businessId={business.id}
+        areaSlug={business.areaSlug}
+        categorySlug={business.categorySlug}
+        businessNameEn={business.nameEn}
+        businessNameBn={business.nameBn}
         submissionState={business.reviewSubmissionState}
       />
 

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBusinessBySlug } from "@/modules/directory/service";
 import { verifyQrTokenFormat } from "@/modules/reviews/qr-tokens";
+import { PrivateQrRecoveryForm } from "@/components/PrivateQrRecoveryForm";
+import { LocalizedBusinessName } from "@/components/LocalizedBusinessName";
 
 export const revalidate = 60;
 
@@ -34,8 +36,9 @@ export default async function CounterQrFunnelPage({
         <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-700">
           {hasValidToken ? "Verified Visit QR Detected (2x Trust Weight)" : "KHUJI Counter Check-In"}
         </span>
-        <h1 className="mt-3 text-2xl font-extrabold text-slate-900">{business.nameEn}</h1>
-        {business.nameBn && <p className="text-sm text-slate-500">{business.nameBn}</p>}
+        <h1 className="mt-3 text-2xl font-extrabold text-slate-900">
+          <LocalizedBusinessName nameEn={business.nameEn} nameBn={business.nameBn} />
+        </h1>
       </div>
 
       <p className="text-sm text-slate-600">
@@ -43,18 +46,22 @@ export default async function CounterQrFunnelPage({
         verified public reviews on KHUJI.
       </p>
 
-      <div className="space-y-3">
+      <div className={`grid gap-3 ${hasValidToken ? "sm:grid-cols-2" : ""}`}>
         <Link
           href={`/p/${business.slug}${hasValidToken && t ? `?qr=${encodeURIComponent(t)}` : ""}`}
-          className="block w-full rounded-xl bg-brand-600 px-4 py-3 text-center text-sm font-bold text-white hover:bg-brand-700"
+          className="flex min-h-14 items-center justify-center rounded-xl bg-brand-600 px-4 py-3 text-center text-sm font-bold text-white hover:bg-brand-700"
         >
           Write a Verified Public Review ★
         </Link>
-        <p className="text-center text-xs text-slate-500">
-          Have a service issue you want the branch manager to resolve right away? Use the{" "}
-          <code>POST /api/qr/private-feedback</code> recovery flow or leave a public review above.
-        </p>
+        {hasValidToken && t && (
+          <PrivateQrRecoveryForm businessId={business.id} qrToken={t} />
+        )}
       </div>
+      {hasValidToken && (
+        <p className="text-center text-xs text-slate-500">
+          Private recovery is optional. Your public review remains equally available.
+        </p>
+      )}
     </div>
   );
 }

@@ -2,11 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import maplibregl from "maplibre-gl";
+import { getRTLTextPluginStatus, setRTLTextPlugin } from "maplibre-gl";
+import { useLanguage } from "@/components/LanguageProvider";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 export interface MapPin {
   slug: string;
   nameEn: string;
+  nameBn?: string | null;
   lat: number;
   lng: number;
   bayesianScore: number;
@@ -17,9 +20,19 @@ export interface MapPin {
  */
 export function DhakaMapView({ pins, center = [90.4125, 23.7925] }: { pins: MapPin[]; center?: [number, number] }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const { language } = useLanguage();
 
   useEffect(() => {
     if (!containerRef.current) return;
+
+    if (getRTLTextPluginStatus() === "unavailable") {
+      void setRTLTextPlugin(
+        "https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js",
+        true
+      ).catch((error: unknown) => {
+        console.error("MapLibre RTL text plugin failed to load.", error);
+      });
+    }
 
     const map = new maplibregl.Map({
       container: containerRef.current,
@@ -31,9 +44,20 @@ export function DhakaMapView({ pins, center = [90.4125, 23.7925] }: { pins: MapP
     map.addControl(new maplibregl.NavigationControl(), "top-right");
 
     for (const pin of pins) {
-      const popup = new maplibregl.Popup({ offset: 18 }).setHTML(
-        `<div style="font-size:12px;"><strong>${pin.nameEn}</strong><br/>Trust Score: ${pin.bayesianScore.toFixed(1)} ★<br/><a href="/p/${pin.slug}" style="color:#059669;text-decoration:underline;">View Profile</a></div>`
-      );
+      const popupContent = document.createElement("div");
+      popupContent.style.fontSize = "12px";
+      const name = document.createElement("strong");
+      name.textContent = language === "bn" && pin.nameBn ? pin.nameBn : pin.nameEn;
+      const score = document.createElement("div");
+      score.textContent = `Trust Score: ${pin.bayesianScore.toFixed(1)} ★`;
+      const profileLink = document.createElement("a");
+      profileLink.href = `/p/${encodeURIComponent(pin.slug)}`;
+      profileLink.textContent = language === "bn" ? "প্রোফাইল দেখুন" : "View Profile";
+      profileLink.style.color = "#059669";
+      profileLink.style.textDecoration = "underline";
+      popupContent.append(name, score, profileLink);
+
+      const popup = new maplibregl.Popup({ offset: 18 }).setDOMContent(popupContent);
       new maplibregl.Marker({ color: "#059669" })
         .setLngLat([pin.lng, pin.lat])
         .setPopup(popup)
@@ -41,7 +65,7 @@ export function DhakaMapView({ pins, center = [90.4125, 23.7925] }: { pins: MapP
     }
 
     return () => map.remove();
-  }, [pins, center]);
+  }, [pins, center, language]);
 
   return (
     <div

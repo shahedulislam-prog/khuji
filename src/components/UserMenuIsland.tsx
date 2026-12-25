@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/components/LanguageProvider";
 
 interface SessionPayload {
   user?: {
@@ -17,6 +18,7 @@ interface SessionPayload {
  */
 export function UserMenuIsland() {
   const [user, setUser] = useState<SessionPayload["user"] | null>(null);
+  const { language, setLanguage } = useLanguage();
 
   useEffect(() => {
     let active = true;
@@ -31,12 +33,21 @@ export function UserMenuIsland() {
     };
   }, []);
 
-  if (!user) {
-    return (
-      <div className="flex items-center gap-2 text-sm">
+  return (
+    <div className="flex items-center gap-2 text-xs sm:gap-3 sm:text-sm">
+      <button
+        type="button"
+        onClick={() => setLanguage(language === "en" ? "bn" : "en")}
+        className="whitespace-nowrap rounded-md border border-slate-200 px-2 py-1.5 font-semibold text-slate-700 hover:bg-slate-100"
+        aria-label={language === "en" ? "Switch language to Bengali" : "Switch language to English"}
+      >
+        {language === "en" ? "EN | বাংলা" : "বাংলা | EN"}
+      </button>
+      {!user ? (
+        <>
         <Link
           href="/dashboard"
-          className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100"
+          className="hidden rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 sm:inline"
         >
           For Merchants
         </Link>
@@ -46,25 +57,24 @@ export function UserMenuIsland() {
         >
           Sign in
         </a>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex items-center gap-3 text-sm">
-      {(user.role === "merchant" || user.role === "admin") && (
-        <Link href="/dashboard" className="font-medium text-brand-700 hover:underline">
-          B2B Portal
-        </Link>
+        </>
+      ) : (
+        <>
+          {(user.role === "merchant" || user.role === "admin") && (
+            <Link href="/dashboard" className="hidden font-medium text-brand-700 hover:underline sm:inline">
+              B2B Portal
+            </Link>
+          )}
+          {user.role === "admin" && (
+            <Link href="/admin" className="hidden font-medium text-amber-700 hover:underline sm:inline">
+              Admin
+            </Link>
+          )}
+          <span className="max-w-24 truncate rounded-full bg-brand-100 px-2 py-1 font-medium text-brand-900 sm:max-w-none sm:px-3">
+            {user.displayName ?? user.name ?? "Member"}
+          </span>
+        </>
       )}
-      {user.role === "admin" && (
-        <Link href="/admin" className="font-medium text-amber-700 hover:underline">
-          Admin
-        </Link>
-      )}
-      <span className="rounded-full bg-brand-100 px-3 py-1 font-medium text-brand-900">
-        {user.displayName ?? user.name ?? "Member"}
-      </span>
     </div>
   );
 }
