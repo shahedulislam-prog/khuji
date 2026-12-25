@@ -1,0 +1,78 @@
+import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
+import { z } from "zod";
+import { getServerSessionUser } from "@/modules/auth/service";
+import {
+  DailyShiftSchema,
+  replaceBusinessHours,
+  resolveBusinessOpenStatus,
+} from "@/modules/directory/hours";
+import { TenantScopeError } from "@/lib/tenant";
+
+const ReplaceHoursSchema = z.object({
+  shifts: z.array(DailyShiftSchema).max(28),
+});
+
+export async function GET(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const { id } = await context.params;
+  try {
+    const status = await resolveBusinessOpenStatus(id);
+    return NextResponse.json(status, {
+      status: 200,
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120" },
+    });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Unable to evaluate business hours." },
+      { status: 400 }
+    );
+  }
+}
+
+export async function PUT(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const user = await getServerSessionUser(req.headers);
+  if (!user || (user.role !== "merchant" && user.role !== "admin")) {
+    return NextResponse.json({ error: "Merchant access required." }, { status: 403 });
+  }
+
+  const { id } = await context.params;
+  const parsed = ReplaceHoursSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid weekly shift schedule.", issues: parsed.error.flatten() },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const result = await replaceBusinessHours({
+      sessionOrgId: user.organizationId,
+      actorUserId: user.id,
+      businessId: id,
+      shifts: parsed.data.shifts,
+    });
+    revalidateTag(`biz:${result.slug}`);
+    return NextResponse.json(result, { status: 200 });
+  } catch (err) {
+    if (err instanceof TenantScopeError) {
+      return NextResponse.json({ error: err.message }, { status: 403 });
+    }
+    const pgCode = (err as { code?: string })?.code;
+    if (pgCode === "23P01") {
+      return NextResponse.json(
+        { error: "Overlapping business hours rejected by PostgreSQL GIST exclusion constraint." },
+        { status: 409 }
+      );
+    }
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to save business hours." },
+      { status: 400 }
+    );
+  }
+}

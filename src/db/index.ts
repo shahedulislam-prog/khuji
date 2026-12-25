@@ -14,7 +14,9 @@ if (!connectionString && process.env.NODE_ENV === "production") {
  * Pooled Neon HTTP client for stateless low-latency reads on Edge/Serverless.
  * SQL parameter logging is explicitly disabled in production to prevent PII leakage.
  */
-const sqlClient = neon(connectionString ?? "postgresql://localhost:5432/khuji");
+const sqlClient = neon(
+  connectionString ?? "postgresql://user:password@localhost:5432/khuji?sslmode=require"
+);
 export const db = drizzleNeon(sqlClient, {
   schema,
   logger: false,

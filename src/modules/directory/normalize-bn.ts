@@ -57,10 +57,7 @@ export function normalizeBnText(
   text = text.replace(STRAY_JOINER_REGEX, "");
 
   // 4. Normalize Khanda Ta variants
-  text = text
-    .replace(KHANDA_TA_REGEX, "ত্")
-    .replace(/ত\s*্?\s*স/g, "ত্স")
-    .replace(/তস/g, "ত্স");
+  text = text.replace(KHANDA_TA_REGEX, "ত্");
 
   // 5. Convert Bengali digits (০-৯) to ASCII (0-9)
   text = text.replace(/[০-৯]/g, (d) => BN_DIGIT_MAP[d] ?? d);

@@ -4,6 +4,7 @@ import {
   text,
   boolean,
   timestamp,
+  smallint,
   index,
 } from "drizzle-orm/pg-core";
 
@@ -62,6 +63,7 @@ export const verifications = pgTable("verifications", {
   identifier: text("identifier").notNull(),
   value: text("value").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  attempts: smallint("attempts").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

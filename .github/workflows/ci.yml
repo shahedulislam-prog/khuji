@@ -1,4 +1,4 @@
-name: KHUJI CI (Typecheck, Lint, Unit & Tenant Isolation Tests)
+name: KHUJI CI (Typecheck, Backend Unit Tests, Config & Optional Postgres E2E)
 
 on:
   push:
@@ -22,11 +22,43 @@ jobs:
         run: pnpm install --frozen-lockfile || pnpm install
       - name: Typecheck
         run: pnpm typecheck
-      - name: Run Vitest suite (Bengali normalizer, Bayesian, PII scrubber, Tenant isolation)
-        run: pnpm test
-      - name: Validate config JSON & Python OSM seeder syntax
+      - name: Run Backend Unit & Contract Suite
+        run: pnpm exec vitest run --exclude tests/integration/**
+      - name: Validate 42-Thana GeoJSON, Synonyms & Python OSM Seeder
         run: |
           python3 -m json.tool config/banglish-synonyms.json > /dev/null
           python3 -m json.tool config/dhaka-42-thanas.geojson > /dev/null
           python3 -m json.tool config/takedowns.json > /dev/null
           python3 -m py_compile scripts/seed-dhaka-osm.py
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_USER: khuji
+          POSTGRES_PASSWORD: khuji_test_password
+          POSTGRES_DB: khuji_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile || pnpm install
+      - name: Run PostgreSQL 16 + PostGIS Integration Harness
+        env:
+          TEST_DATABASE_URL: postgresql://khuji:khuji_test_password@localhost:5432/khuji_test
+          SERVER_PEPPER: ci-test-pepper-minimum-16-chars-long
+        run: pnpm test:integration

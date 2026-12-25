@@ -80,6 +80,8 @@ export const businesses = pgTable(
     ratingCount: integer("rating_count").notNull().default(0),
     verifiedRatingSum: integer("verified_rating_sum").notNull().default(0),
     verifiedRatingCount: integer("verified_rating_count").notNull().default(0),
+    pairwiseElo: integer("pairwise_elo").notNull().default(1500),
+    pairwiseMatches: integer("pairwise_matches").notNull().default(0),
     attributesJsonb: jsonb("attributes_jsonb").$type<Record<string, unknown>>().notNull().default({}),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

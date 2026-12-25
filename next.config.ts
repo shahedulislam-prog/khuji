@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   // Mandatory Stage 1 -> Stage 2 portability: identical artifact deploys to Vercel,
   // Cloudflare OpenNext, or a $5/mo Singapore VPS (Docker/Coolify/Dokploy).
   output: "standalone",
+  outputFileTracingIncludes: {
+    "/*": ["./config/dhaka-42-thanas.geojson"],
+  },
   images: {
     // Prevents exhausting Vercel Hobby's 5,000 image optimization limit & avoids vendor lock-in.
     // Client-side browser-image-compression compresses uploads to WebP (<250 KB) before R2 PUT.

@@ -1,6 +1,14 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+  CopyObjectCommand,
+  DeleteObjectCommand,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { z } from "zod";
+import { db } from "@/db";
+import { auditLogs } from "@/db/schema";
 import { flags } from "@/lib/flags";
 import { uuidv7 } from "@/lib/uuidv7";
 
@@ -38,11 +46,20 @@ function createR2Client(bucketKind: "public" | "private"): S3Client {
 }
 
 /**
- * Generates a 60-second presigned direct-to-R2 PUT URL strictly binding Content-Type & Content-Length.
- * Bypasses Vercel's 4.5 MB request body limit and enforces Two-Bucket isolation:
- *   - khuji-public: reviews/* (Edge-cached public photos)
- *   - khuji-private-proofs: tmp/* (auto-deleted at 24h) / proofs/* (auto-deleted at 14d)
+ * Verifies that an uploaded key strictly belongs to the authenticated user and intended prefix.
+ * Prevents IDOR key hijacking where User A references User B's private receipt R2 key.
  */
+export function assertUserOwnsMediaKey(
+  userId: string,
+  key: string,
+  expectedPrefix: "reviews" | "tmp/receipt_proof" | "tmp/claim_proof"
+): void {
+  const requiredStart = `${expectedPrefix}/${userId}/`;
+  if (!key.startsWith(requiredStart) || key.includes("..") || key.includes("\\")) {
+    throw new Error("Invalid media key ownership or path traversal detected.");
+  }
+}
+
 export async function createPresignedUpload(userId: string, input: PresignUploadInput) {
   if (!flags.mediaUploadsEnabled) {
     throw new Error("Media uploads are temporarily disabled.");
@@ -64,7 +81,6 @@ export async function createPresignedUpload(userId: string, input: PresignUpload
     : `tmp/${input.purpose}/${userId}/${objectId}.${ext}`;
 
   if (flags.storageProvider === "supabase") {
-    // Interim no-USD-card fallback behind exact same MediaStoragePort contract
     const baseUrl = process.env.SUPABASE_URL;
     if (!baseUrl) {
       throw new Error("STORAGE_PROVIDER=supabase requires SUPABASE_URL.");
@@ -106,17 +122,73 @@ export async function createPresignedUpload(userId: string, input: PresignUpload
 }
 
 /**
- * Generates a short-lived (90s) Admin GET URL for private proof review.
- * Forces Content-Disposition: attachment to neutralize HTML/SVG XSS.
+ * Promotes a verified private proof from `tmp/*` (24h abandoned-upload lifecycle purge)
+ * to `proofs/*` (14-day PDPA 2026 auto-deletion lifecycle purge) upon successful review/claim submit.
  */
-export async function createPrivateProofReadUrl(privateR2Key: string): Promise<string> {
+export async function promoteReceiptProofToPermanentPrefix(
+  userId: string,
+  tmpKey: string,
+  kind: "receipt_proof" | "claim_proof"
+): Promise<string> {
+  assertUserOwnsMediaKey(userId, tmpKey, kind === "receipt_proof" ? "tmp/receipt_proof" : "tmp/claim_proof");
+  const promotedKey = tmpKey.replace(/^tmp\//, "proofs/");
+
+  if (flags.storageProvider === "supabase" || !process.env.R2_ACCOUNT_ID) {
+    return promotedKey;
+  }
+
+  const bucket = process.env.R2_PRIVATE_BUCKET ?? "khuji-private-proofs";
+  const client = createR2Client("private");
+
+  await client.send(
+    new CopyObjectCommand({
+      Bucket: bucket,
+      CopySource: `${bucket}/${tmpKey}`,
+      Key: promotedKey,
+    })
+  );
+  await client.send(
+    new DeleteObjectCommand({
+      Bucket: bucket,
+      Key: tmpKey,
+    })
+  );
+
+  return promotedKey;
+}
+
+/**
+ * Generates a 90-second audited Admin GET URL for private proof review.
+ * Enforces Content-Disposition: attachment and Cache-Control: private, no-store.
+ */
+export async function createAuditedPrivateProofReadUrl(params: {
+  privateR2Key: string;
+  adminUserId: string;
+  entityId: string;
+}): Promise<string> {
+  if (!params.privateR2Key.startsWith("proofs/") && !params.privateR2Key.startsWith("tmp/")) {
+    throw new Error("Invalid private proof prefix.");
+  }
+
   const bucket = process.env.R2_PRIVATE_BUCKET ?? "khuji-private-proofs";
   const client = createR2Client("private");
   const cmd = new GetObjectCommand({
     Bucket: bucket,
-    Key: privateR2Key,
+    Key: params.privateR2Key,
     ResponseContentDisposition: "attachment",
     ResponseCacheControl: "private, no-store",
   });
-  return getSignedUrl(client, cmd, { expiresIn: 90 });
+
+  const signedUrl = await getSignedUrl(client, cmd, { expiresIn: 90 });
+
+  await db.insert(auditLogs).values({
+    id: uuidv7(),
+    actorUserId: params.adminUserId,
+    action: "admin.private_proof_viewed",
+    entityType: "private_proof",
+    entityId: params.entityId,
+    diffKeysJsonb: { bucket, keyPrefix: params.privateR2Key.split("/").slice(0, 2).join("/") },
+  });
+
+  return signedUrl;
 }

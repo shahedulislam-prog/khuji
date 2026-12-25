@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSessionUser } from "@/modules/auth/service";
 import { getMerchantDailyTrend, getMerchantOverview } from "@/modules/analytics/service";
+import { getRolledUpOrgMetrics } from "@/modules/analytics/rollup";
 import { TenantScopeError } from "@/lib/tenant";
 
 /**
  * B2B Merchant BI Overview & 30-day Trend.
- * Strictly scoped to sessionUser.organizationId via withTenantScope — ignores all client org params.
+ * Prefers pre-aggregated daily_business_metrics (nightly rollup) to preserve Neon Free CU-hours,
+ * falling back to live SQL aggregation only if the rollup table has not been populated yet.
  */
 export async function GET(req: NextRequest) {
   const sessionUser = await getServerSessionUser(req.headers);
@@ -17,11 +19,21 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const [overview, trend] = await Promise.all([
+    const [overview, rolledUpTrend] = await Promise.all([
       getMerchantOverview(sessionUser.organizationId, sessionUser.id),
-      getMerchantDailyTrend(sessionUser.organizationId, sessionUser.id),
+      getRolledUpOrgMetrics(sessionUser.organizationId, sessionUser.id, 30),
     ]);
-    return NextResponse.json({ ...overview, dailyTrend: trend });
+
+    const dailyTrend =
+      rolledUpTrend.length > 0
+        ? rolledUpTrend
+        : await getMerchantDailyTrend(sessionUser.organizationId, sessionUser.id);
+
+    return NextResponse.json({
+      ...overview,
+      trendSource: rolledUpTrend.length > 0 ? "nightly_rollup" : "live_sql",
+      dailyTrend,
+    });
   } catch (err) {
     if (err instanceof TenantScopeError) {
       return NextResponse.json({ error: err.message }, { status: 403 });

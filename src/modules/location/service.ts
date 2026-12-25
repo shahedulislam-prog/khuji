@@ -1,8 +1,13 @@
 import { sql } from "drizzle-orm";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { z } from "zod";
-import { db } from "@/db";
 import { flags } from "@/lib/flags";
-import thanasGeoJson from "../../../config/dhaka-42-thanas.geojson";
+import type thanasGeoJsonType from "../../../config/dhaka-42-thanas.geojson";
+
+const thanasGeoJson = JSON.parse(
+  readFileSync(resolve(process.cwd(), "config/dhaka-42-thanas.geojson"), "utf8")
+) as typeof thanasGeoJsonType;
 
 // Strict Bangladesh geographic bounding box (lat 20.5-26.7, lng 88.0-92.7)
 export const BangladeshCoordSchema = z.object({
@@ -24,6 +29,7 @@ export async function detectDhakaThana(lat: number, lng: number): Promise<{
   BangladeshCoordSchema.parse({ lat, lng });
 
   try {
+    const { db } = await import("@/db");
     const res = await db.execute(sql`
       SELECT slug, name_en, name_bn
       FROM dhaka_thanas

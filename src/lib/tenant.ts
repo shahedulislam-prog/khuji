@@ -8,7 +8,7 @@ export interface TenantContext {
    * Produces a mandatory SQL WHERE predicate scoping any query strictly to the
    * server-verified organizationId. Prevents cross-tenant IDOR across B2B BI endpoints.
    */
-  scope(orgIdColumn: PgColumn, ...extra: Array<SQL | undefined>): SQL;
+  scope<TCol extends PgColumn>(orgIdColumn: TCol, ...extra: Array<SQL | undefined>): SQL;
 }
 
 export class TenantScopeError extends Error {

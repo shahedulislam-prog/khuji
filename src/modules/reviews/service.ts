@@ -14,6 +14,11 @@ import { flags } from "@/lib/flags";
 import { computeProofHmac, hashRequestPayload } from "@/lib/privacy";
 import { uuidv7 } from "@/lib/uuidv7";
 import { detectReviewLanguage } from "@/modules/directory/normalize-bn";
+import {
+  assertUserOwnsMediaKey,
+  promoteReceiptProofToPermanentPrefix,
+} from "@/modules/media/service";
+import { consumeQrBillToken } from "./qr-tokens";
 
 export const SubmitReviewSchema = z.object({
   businessId: z.string().uuid(),
@@ -242,6 +247,9 @@ export async function submitReviewTransactional(params: {
       });
 
       if (params.input.mediaKeys.length > 0) {
+        for (const r2Key of params.input.mediaKeys) {
+          assertUserOwnsMediaKey(params.userId, r2Key, "reviews");
+        }
         await tx.insert(reviewMedia).values(
           params.input.mediaKeys.map((r2Key) => ({
             id: uuidv7(),
@@ -253,6 +261,23 @@ export async function submitReviewTransactional(params: {
       }
 
       if (params.input.proof) {
+        // If QR bill proof, validate cryptographic counter token & consume 1 use
+        if (params.input.proof.proofType === "qr_bill") {
+          const qrCheck = await consumeQrBillToken(bizRow.id, params.input.proof.proofReferenceId);
+          if (!qrCheck.valid) {
+            throw new ReviewServiceError(400, "INVALID_QR_BILL_TOKEN", qrCheck.reason);
+          }
+        }
+
+        let promotedPrivateKey: string | null = null;
+        if (params.input.proof.privateR2Key) {
+          promotedPrivateKey = await promoteReceiptProofToPermanentPrefix(
+            params.userId,
+            params.input.proof.privateR2Key,
+            "receipt_proof"
+          );
+        }
+
         const proofHmac = computeProofHmac(
           params.input.proof.proofType,
           params.input.proof.proofReferenceId
@@ -262,7 +287,7 @@ export async function submitReviewTransactional(params: {
           reviewId,
           proofType: params.input.proof.proofType,
           proofHmac,
-          privateR2Key: params.input.proof.privateR2Key ?? null,
+          privateR2Key: promotedPrivateKey,
         });
       }
 
