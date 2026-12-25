@@ -16,7 +16,7 @@
     "db:studio": "drizzle-kit studio",
     "test:integration": "vitest run tests/integration",
     "spike:benchmark": "tsx scripts/spike-benchmark.ts",
-    "db:migrate:sql": "test -n \"$DATABASE_URL_DIRECT\" || { echo 'DATABASE_URL_DIRECT is required for migrations' >&2; exit 1; }; psql \"$DATABASE_URL_DIRECT\" -v ON_ERROR_STOP=1 -f src/db/migrations/0002_backend_hardening.sql"
+    "db:migrate:direct": "tsx --env-file=.env.local scripts/migrate-direct.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.726.0",
