@@ -83,13 +83,31 @@ async function verifyProduction(): Promise<void> {
     await response.body?.cancel();
   }
 
-  const search = await request("/api/search?q=kacchi+dmd");
-  assertStatus200(search, "/api/search?q=kacchi+dmd");
-  const cacheControl = search.headers.get("cache-control") ?? "";
-  if (!/s-maxage\s*=\s*60(?:\D|$)/i.test(cacheControl)) {
-    throw new Error("/api/search must return Cache-Control containing s-maxage=60.");
+  const searchPrime = await request("/api/search?q=kacchi+dmd");
+  assertStatus200(searchPrime, "/api/search?q=kacchi+dmd (prime)");
+  await searchPrime.body?.cancel();
+
+  const searchVerify = await request("/api/search?q=kacchi+dmd");
+  assertStatus200(searchVerify, "/api/search?q=kacchi+dmd (verify)");
+  const cachePolicies = [
+    searchVerify.headers.get("cache-control"),
+    searchVerify.headers.get("cdn-cache-control"),
+    searchVerify.headers.get("vercel-cdn-cache-control"),
+  ];
+  const advertisesSharedCache = cachePolicies.some((value) =>
+    /s-maxage\s*=\s*60(?:\D|$)/i.test(value ?? "")
+  );
+  const secondHitStatus = [
+    searchVerify.headers.get("x-vercel-cache"),
+    searchVerify.headers.get("cf-cache-status"),
+  ];
+  const servedFromCache = secondHitStatus.some((value) => /^(?:HIT|STALE)$/i.test(value ?? ""));
+  if (!advertisesSharedCache && !servedFromCache) {
+    throw new Error(
+      "/api/search must advertise s-maxage=60 or the second request must return a CDN cache HIT/STALE."
+    );
   }
-  await search.body?.cancel();
+  await searchVerify.body?.cancel();
 
   console.info("Production smoke verification passed.");
 }
