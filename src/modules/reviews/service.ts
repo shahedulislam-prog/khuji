@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, getTxDb } from "@/db";
 import {
@@ -50,6 +50,50 @@ export class ReviewServiceError extends Error {
     super(message);
     this.name = "ReviewServiceError";
   }
+}
+
+const adminReviewSelection = {
+  id: reviews.id,
+  businessId: reviews.businessId,
+  overallRating: reviews.overallRating,
+  bodyText: reviews.bodyText,
+  authorDisplaySnapshot: reviews.authorDisplaySnapshot,
+  verificationTier: reviews.verificationTier,
+  status: reviews.status,
+  createdAt: reviews.createdAt,
+  businessNameEn: businesses.nameEn,
+  businessSlug: businesses.slug,
+  proofType: reviewVerifications.proofType,
+  privateR2Key: reviewVerifications.privateR2Key,
+};
+
+const adminReviewStatuses = [
+  "pending_moderation",
+  "quarantined_fraud",
+  "under_legal_review",
+] as const;
+
+export async function listAdminFlaggedReviews(limit = 50) {
+  const safeLimit = Math.min(Math.max(Math.floor(Number.isFinite(limit) ? limit : 50), 1), 200);
+  return db
+    .select(adminReviewSelection)
+    .from(reviews)
+    .innerJoin(businesses, eq(reviews.businessId, businesses.id))
+    .leftJoin(reviewVerifications, eq(reviews.id, reviewVerifications.reviewId))
+    .where(inArray(reviews.status, [...adminReviewStatuses]))
+    .orderBy(desc(reviews.createdAt))
+    .limit(safeLimit);
+}
+
+export async function getAdminReviewById(reviewId: string) {
+  const [review] = await db
+    .select(adminReviewSelection)
+    .from(reviews)
+    .innerJoin(businesses, eq(reviews.businessId, businesses.id))
+    .leftJoin(reviewVerifications, eq(reviews.id, reviewVerifications.reviewId))
+    .where(eq(reviews.id, reviewId))
+    .limit(1);
+  return review ?? null;
 }
 
 function mapProofToVerificationTier(proofType?: string) {

@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
+import { adminJson } from "@/lib/admin-api";
 import { getServerSessionUser } from "@/modules/auth/service";
 import { setBusinessSubmissionState } from "@/modules/reviews/service";
 
@@ -13,14 +14,14 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> }
 ) {
   const sessionUser = await getServerSessionUser(req.headers);
-  if (!sessionUser || sessionUser.role !== "admin") {
-    return NextResponse.json({ error: "Admin privileges required." }, { status: 403 });
+  if (sessionUser?.role !== "admin") {
+    return adminJson({ error: "Admin privileges required." }, { status: 403 });
   }
 
   const { id } = await context.params;
   const parsed = StateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid state payload." }, { status: 400 });
+    return adminJson({ error: "Invalid state payload." }, { status: 400 });
   }
 
   try {
@@ -30,9 +31,9 @@ export async function PATCH(
       actorUserId: sessionUser.id,
     });
     revalidateTag(`biz:${updated.slug}`);
-    return NextResponse.json(updated);
+    return adminJson(updated);
   } catch (err) {
-    return NextResponse.json(
+    return adminJson(
       { error: err instanceof Error ? err.message : "Update failed." },
       { status: 400 }
     );

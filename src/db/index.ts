@@ -11,16 +11,29 @@ if (!connectionString && process.env.NODE_ENV === "production") {
 }
 
 /**
- * Pooled Neon HTTP client for stateless low-latency reads on Edge/Serverless.
- * SQL parameter logging is explicitly disabled in production to prevent PII leakage.
+ * Stage 1 defaults to Neon HTTP. Set DATABASE_DRIVER=postgres for the VPS adapter.
+ * SQL parameter logging is disabled in production to prevent PII leakage.
  */
-const sqlClient = neon(
-  connectionString ?? "postgresql://user:password@localhost:5432/khuji?sslmode=require"
-);
-export const db = drizzleNeon(sqlClient, {
-  schema,
-  logger: false,
-});
+const postgresPool =
+  process.env.DATABASE_DRIVER === "postgres"
+    ? new Pool({
+        connectionString,
+        max: 5,
+        idleTimeoutMillis: 15_000,
+        connectionTimeoutMillis: 10_000,
+      })
+    : null;
+
+function createDatabase(): ReturnType<typeof drizzlePg<typeof schema>> {
+  if (postgresPool) return drizzlePg(postgresPool, { schema, logger: false });
+  // Both drivers implement the same query-builder API; only their result HKT differs.
+  return drizzleNeon(
+    neon(connectionString ?? "postgresql://user:password@localhost:5432/khuji?sslmode=require"),
+    { schema, logger: false }
+  ) as unknown as ReturnType<typeof drizzlePg<typeof schema>>;
+}
+
+export const db = createDatabase();
 
 /**
  * Transactional pg Pool client (uses pooled or direct URL) for multi-statement ACID transactions:
@@ -30,12 +43,17 @@ export const db = drizzleNeon(sqlClient, {
 let _txPool: Pool | null = null;
 export function getTxDb() {
   if (!_txPool) {
-    _txPool = new Pool({
-      connectionString: process.env.DATABASE_URL_DIRECT ?? process.env.DATABASE_URL,
-      max: 5,
-      idleTimeoutMillis: 15_000,
-      connectionTimeoutMillis: 10_000,
-    });
+    const txConnectionString = process.env.DATABASE_URL_DIRECT ?? connectionString;
+    _txPool =
+      (postgresPool && txConnectionString === connectionString
+        ? postgresPool
+        : null) ??
+      new Pool({
+        connectionString: txConnectionString,
+        max: 5,
+        idleTimeoutMillis: 15_000,
+        connectionTimeoutMillis: 10_000,
+      });
   }
   return drizzlePg(_txPool, { schema, logger: false });
 }

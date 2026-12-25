@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { adminJson } from "@/lib/admin-api";
 import { getServerSessionUser } from "@/modules/auth/service";
 import { createAuditedPrivateProofReadUrl } from "@/modules/media/service";
 
@@ -7,35 +8,32 @@ import { createAuditedPrivateProofReadUrl } from "@/modules/media/service";
  * Enforces Content-Disposition: attachment, X-Content-Type-Options: nosniff, Cache-Control: private, no-store.
  */
 export async function GET(req: NextRequest) {
-  const user = await getServerSessionUser(req.headers);
-  if (!user || user.role !== "admin") {
-    return NextResponse.json({ error: "Admin privileges required." }, { status: 403 });
+  const sessionUser = await getServerSessionUser(req.headers);
+  if (sessionUser?.role !== "admin") {
+    return adminJson({ error: "Admin privileges required." }, { status: 403 });
   }
 
   const key = req.nextUrl.searchParams.get("key");
   const entityId = req.nextUrl.searchParams.get("entityId");
   if (!key || !entityId) {
-    return NextResponse.json({ error: "key and entityId are required." }, { status: 400 });
+    return adminJson({ error: "key and entityId are required." }, { status: 400 });
   }
 
   try {
     const signedUrl = await createAuditedPrivateProofReadUrl({
       privateR2Key: key,
-      adminUserId: user.id,
+      adminUserId: sessionUser.id,
       entityId,
     });
-    return NextResponse.json(
+    return adminJson(
       { signedUrl, expiresInSeconds: 90 },
       {
         status: 200,
-        headers: {
-          "Cache-Control": "private, no-store",
-          "X-Content-Type-Options": "nosniff",
-        },
+        headers: { "X-Content-Type-Options": "nosniff" },
       }
     );
   } catch (err) {
-    return NextResponse.json(
+    return adminJson(
       { error: err instanceof Error ? err.message : "Unable to sign private proof URL." },
       { status: 400 }
     );

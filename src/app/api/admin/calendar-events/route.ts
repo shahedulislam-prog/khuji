@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { z } from "zod";
+import { adminJson } from "@/lib/admin-api";
 import { getServerSessionUser } from "@/modules/auth/service";
 import { upsertSpecialCalendarEvent } from "@/modules/directory/hours";
 
@@ -10,24 +11,24 @@ const CalendarEventSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  const user = await getServerSessionUser(req.headers);
-  if (!user || user.role !== "admin") {
-    return NextResponse.json({ error: "Admin privileges required." }, { status: 403 });
+  const sessionUser = await getServerSessionUser(req.headers);
+  if (sessionUser?.role !== "admin") {
+    return adminJson({ error: "Admin privileges required." }, { status: 403 });
   }
 
   const parsed = CalendarEventSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid special calendar event payload." }, { status: 400 });
+    return adminJson({ error: "Invalid special calendar event payload." }, { status: 400 });
   }
 
   try {
     const event = await upsertSpecialCalendarEvent({
       ...parsed.data,
-      adminUserId: user.id,
+      adminUserId: sessionUser.id,
     });
-    return NextResponse.json(event, { status: 201 });
+    return adminJson(event, { status: 201 });
   } catch (err) {
-    return NextResponse.json(
+    return adminJson(
       { error: err instanceof Error ? err.message : "Failed to save calendar event." },
       { status: 400 }
     );

@@ -20,6 +20,13 @@ export default function TermsPage() {
         settings. We may change or discontinue features and will update this page when these terms
         materially change.
       </p>
+      <h2>Pre-commercial legal review required</h2>
+      <p>
+        Bangladesh legal counsel sign-off is still required on the Singapore (sin1) cross-border
+        processing notice, the 14-day receipt and proof_hmac retention disclosures, and the
+        defamation safe-harbor takedown SLA before commercial launch. These items are not a
+        substitute for legal advice.
+      </p>
     </article>
   );
 }

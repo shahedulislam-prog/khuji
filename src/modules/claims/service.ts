@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db, getTxDb } from "@/db";
 import {
@@ -25,6 +25,34 @@ export const SubmitClaimSchema = z.object({
 
 export function assertClaimProofKeyOwnership(userId: string, privateR2Key: string): void {
   assertUserOwnsMediaKey(userId, privateR2Key, "tmp/claim_proof");
+}
+
+export async function listAdminPendingClaims(limit = 50) {
+  const safeLimit = Math.min(Math.max(Math.floor(Number.isFinite(limit) ? limit : 50), 1), 200);
+  return db
+    .select({
+      id: businessClaims.id,
+      businessId: businessClaims.businessId,
+      organizationId: businessClaims.organizationId,
+      claimantUserId: businessClaims.claimantUserId,
+      claimantDisplayName: users.displayName,
+      proofType: businessClaims.proofType,
+      privateR2Key: businessClaims.privateR2Key,
+      status: businessClaims.status,
+      createdAt: businessClaims.createdAt,
+      businessNameEn: businesses.nameEn,
+      businessSlug: businesses.slug,
+      areaSlug: businesses.areaSlug,
+      brandName: organizations.brandName,
+      tradeLicenseNo: organizations.tradeLicenseNo,
+    })
+    .from(businessClaims)
+    .innerJoin(businesses, eq(businessClaims.businessId, businesses.id))
+    .innerJoin(organizations, eq(businessClaims.organizationId, organizations.id))
+    .innerJoin(users, eq(businessClaims.claimantUserId, users.id))
+    .where(inArray(businessClaims.status, ["pending", "under_review"]))
+    .orderBy(desc(businessClaims.createdAt))
+    .limit(safeLimit);
 }
 
 /**
