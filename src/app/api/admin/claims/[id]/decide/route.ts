@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { z } from "zod";
+import { adminJson } from "@/lib/admin-api";
 import { getServerSessionUser } from "@/modules/auth/service";
 import { decideBusinessClaim } from "@/modules/claims/service";
 
@@ -11,26 +12,26 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const user = await getServerSessionUser(req.headers);
-  if (!user || user.role !== "admin") {
-    return NextResponse.json({ error: "Admin privileges required." }, { status: 403 });
+  const sessionUser = await getServerSessionUser(req.headers);
+  if (sessionUser?.role !== "admin") {
+    return adminJson({ error: "Admin privileges required." }, { status: 403 });
   }
 
   const { id } = await context.params;
   const parsed = DecideClaimSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid claim decision." }, { status: 400 });
+    return adminJson({ error: "Invalid claim decision." }, { status: 400 });
   }
 
   try {
     const claim = await decideBusinessClaim({
       claimId: id,
       decision: parsed.data.decision,
-      adminUserId: user.id,
+      adminUserId: sessionUser.id,
     });
-    return NextResponse.json(claim, { status: 200 });
+    return adminJson(claim, { status: 200 });
   } catch (err) {
-    return NextResponse.json(
+    return adminJson(
       { error: err instanceof Error ? err.message : "Failed to update claim." },
       { status: 400 }
     );

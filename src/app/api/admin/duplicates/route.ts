@@ -1,11 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { adminJson } from "@/lib/admin-api";
 import { getServerSessionUser } from "@/modules/auth/service";
 import { findDuplicateCandidates } from "@/modules/directory/service";
 
 export async function GET(req: NextRequest) {
-  const user = await getServerSessionUser(req.headers);
-  if (!user || user.role !== "admin") {
-    return NextResponse.json({ error: "Admin privileges required." }, { status: 403 });
+  const sessionUser = await getServerSessionUser(req.headers);
+  if (sessionUser?.role !== "admin") {
+    return adminJson({ error: "Admin privileges required." }, { status: 403 });
   }
 
   const sp = req.nextUrl.searchParams;
@@ -15,12 +16,16 @@ export async function GET(req: NextRequest) {
   const lng = Number(sp.get("lng"));
 
   if (!nameEn || Number.isNaN(lat) || Number.isNaN(lng)) {
-    return NextResponse.json(
+    return adminJson(
       { error: "nameEn, lat, and lng query parameters are required." },
       { status: 400 }
     );
   }
 
-  const candidates = await findDuplicateCandidates({ nameEn, nameBn, lat, lng });
-  return NextResponse.json({ candidates }, { status: 200 });
+  try {
+    const candidates = await findDuplicateCandidates({ nameEn, nameBn, lat, lng });
+    return adminJson({ candidates }, { status: 200 });
+  } catch {
+    return adminJson({ error: "Duplicate search failed." }, { status: 500 });
+  }
 }

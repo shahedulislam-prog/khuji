@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
+import { adminJson } from "@/lib/admin-api";
 import { getServerSessionUser } from "@/modules/auth/service";
 import { mergeBusinesses } from "@/modules/directory/service";
 
@@ -11,13 +12,13 @@ const MergeSchema = z.object({
 
 export async function POST(req: NextRequest) {
   const sessionUser = await getServerSessionUser(req.headers);
-  if (!sessionUser || sessionUser.role !== "admin") {
-    return NextResponse.json({ error: "Admin privileges required." }, { status: 403 });
+  if (sessionUser?.role !== "admin") {
+    return adminJson({ error: "Admin privileges required." }, { status: 403 });
   }
 
   const parsed = MergeSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid merge payload." }, { status: 400 });
+    return adminJson({ error: "Invalid merge payload." }, { status: 400 });
   }
 
   try {
@@ -27,9 +28,9 @@ export async function POST(req: NextRequest) {
       sessionUser.id
     );
     revalidateTag(`biz:${result.targetSlug}`);
-    return NextResponse.json(result);
+    return adminJson(result);
   } catch (err) {
-    return NextResponse.json(
+    return adminJson(
       { error: err instanceof Error ? err.message : "Merge failed." },
       { status: 400 }
     );

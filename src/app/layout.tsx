@@ -37,7 +37,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </header>
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
           <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-            KHUJI Verified Trust Engine · Map data © OpenStreetMap contributors (ODbL) · OpenFreeMap
+            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-4">
+              <span>KHUJI Verified Trust Engine · Map data © OpenStreetMap contributors (ODbL) · OpenFreeMap</span>
+              <nav aria-label="Legal" className="flex gap-3">
+                <Link href="/legal/privacy" className="underline underline-offset-2">Privacy</Link>
+                <Link href="/legal/terms" className="underline underline-offset-2">Terms</Link>
+                <Link href="/claim" className="underline underline-offset-2">Claim a business</Link>
+              </nav>
+            </div>
           </footer>
         </LanguageProvider>
       </body>

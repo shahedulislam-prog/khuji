@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { z } from "zod";
+import { adminJson } from "@/lib/admin-api";
 import { getServerSessionUser } from "@/modules/auth/service";
 import { moderateReviewStatus, ReviewServiceError } from "@/modules/reviews/service";
 
@@ -15,28 +16,28 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const user = await getServerSessionUser(req.headers);
-  if (!user || user.role !== "admin") {
-    return NextResponse.json({ error: "Admin privileges required." }, { status: 403 });
+  const sessionUser = await getServerSessionUser(req.headers);
+  if (sessionUser?.role !== "admin") {
+    return adminJson({ error: "Admin privileges required." }, { status: 403 });
   }
 
   const { id } = await context.params;
   const parsed = ModerateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid moderation status." }, { status: 400 });
+    return adminJson({ error: "Invalid moderation status." }, { status: 400 });
   }
 
   try {
     const updated = await moderateReviewStatus({
       reviewId: id,
       newStatus: parsed.data.status,
-      actorUserId: user.id,
+      actorUserId: sessionUser.id,
     });
-    return NextResponse.json(updated, { status: 200 });
+    return adminJson(updated, { status: 200 });
   } catch (err) {
     if (err instanceof ReviewServiceError) {
-      return NextResponse.json({ error: err.message, code: err.code }, { status: err.statusCode });
+      return adminJson({ error: err.message, code: err.code }, { status: err.statusCode });
     }
-    return NextResponse.json({ error: "Moderation update failed." }, { status: 500 });
+    return adminJson({ error: "Moderation update failed." }, { status: 500 });
   }
 }

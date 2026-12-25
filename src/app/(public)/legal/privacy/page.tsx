@@ -21,6 +21,21 @@ export default function PrivacyPage() {
         National ID images and personal identity documents must not be uploaded. Review the
         confirmation shown before sending any business proof.
       </p>
+      <h2>Pre-commercial legal review required</h2>
+      <p>
+        These disclosures require final sign-off by Bangladesh legal counsel before commercial
+        launch:
+      </p>
+      <ol>
+        <li>Confirm the cross-border processing notice for data hosted in Singapore (sin1).</li>
+        <li>
+          Confirm the 14-day receipt-image retention disclosure and the separate retention period
+          for proof_hmac verification records.
+        </li>
+        <li>
+          Approve the defamation safe-harbor process and a specific takedown response SLA.
+        </li>
+      </ol>
       <h2>Policy changes</h2>
       <p>
         Material policy updates will receive a new version number. This page reflects policy
