@@ -2,8 +2,15 @@
 
 import { useState } from "react";
 import imageCompression from "browser-image-compression";
+import { getActiveVerticalConfig, type VerticalProofType } from "@/lib/verticals";
 
-const MICRO_TAGS = ["hygiene", "wait_time", "value", "packaging", "staff_behavior"] as const;
+const VERTICAL_CONFIG = getActiveVerticalConfig();
+const PROOF_TYPE_LABELS: Record<VerticalProofType, string> = {
+  qr_bill: "Counter QR Bill Token",
+  receipt_photo: "Receipt photo",
+  bkash_trx: "bKash TrxID",
+  nagad_trx: "Nagad TrxID",
+};
 
 export function ReviewComposerIsland({
   businessId,
@@ -15,7 +22,7 @@ export function ReviewComposerIsland({
   const [overallRating, setOverallRating] = useState(5);
   const [subRatings, setSubRatings] = useState<Record<string, number>>({});
   const [bodyText, setBodyText] = useState("");
-  const [proofType, setProofType] = useState<"" | "qr_bill" | "bkash_trx" | "nagad_trx">("");
+  const [proofType, setProofType] = useState<"" | VerticalProofType>("");
   const [proofRef, setProofRef] = useState("");
   const [mediaKeys, setMediaKeys] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -143,17 +150,17 @@ export function ReviewComposerIsland({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {MICRO_TAGS.map((tag) => {
-          const active = subRatings[tag] === 5;
+        {VERTICAL_CONFIG.subRatings.map((tag) => {
+          const active = subRatings[tag.key] === 5;
           return (
             <button
-              key={tag}
+              key={tag.key}
               type="button"
               onClick={() =>
                 setSubRatings((prev) => {
                   const next = { ...prev };
-                  if (next[tag]) delete next[tag];
-                  else next[tag] = 5;
+                  if (next[tag.key]) delete next[tag.key];
+                  else next[tag.key] = 5;
                   return next;
                 })
               }
@@ -163,7 +170,7 @@ export function ReviewComposerIsland({
                   : "border-slate-200 text-slate-600"
               }`}
             >
-              {tag.replace("_", " ")}
+              {tag.labelEn} ({tag.labelBn})
             </button>
           );
         })}
@@ -184,9 +191,12 @@ export function ReviewComposerIsland({
           className="rounded-lg border border-slate-300 p-2 text-sm"
         >
           <option value="">Optional: Add Proof of Visit (2x Trust Weight)</option>
-          <option value="qr_bill">Counter QR Bill Token</option>
-          <option value="bkash_trx">bKash TrxID (Hashed via HMAC)</option>
-          <option value="nagad_trx">Nagad TrxID (Hashed via HMAC)</option>
+          {VERTICAL_CONFIG.allowedProofTypes.map((type) => (
+            <option key={type} value={type}>
+              {PROOF_TYPE_LABELS[type]}
+              {type === "bkash_trx" || type === "nagad_trx" ? " (Hashed via HMAC)" : ""}
+            </option>
+          ))}
         </select>
         {proofType && (
           <input

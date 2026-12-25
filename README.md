@@ -26,9 +26,9 @@ git push -u origin main
    cp .env.example .env.local
    ```
 2. **Provision Neon PostgreSQL 16 in `ap-southeast-1` (Singapore)** and fill both `DATABASE_URL` (pooled) and `DATABASE_URL_DIRECT` (unpooled) in `.env.local`.
-3. **Run Migration #1 strictly over `DATABASE_URL_DIRECT`** (never use `drizzle-kit push` in production):
+3. **Run database migrations strictly over `DATABASE_URL_DIRECT`** (the runner rejects pooled URLs; never use `drizzle-kit push` in production):
    ```bash
-   psql "$DATABASE_URL_DIRECT" -f src/db/migrations/0001_initial_khuji_production.sql
+   pnpm db:migrate:direct
    ```
 4. **Seed Dhaka OSM listings** (respects `config/takedowns.json` and 5% shrink guardrail):
    ```bash
@@ -38,8 +38,13 @@ git push -u origin main
 5. **Run Verification Suite & Dev Server**:
    ```bash
    pnpm typecheck
-   pnpm test
+   pnpm test:unit
    pnpm dev
+   ```
+   Set `NEXT_PUBLIC_LAUNCH_VERTICAL` to `dining` (default), `retail`, or `clinics` to choose the registry-backed micro-ratings and allowed proof types.
+6. **Verify a deployed app** (optional):
+   ```bash
+   DEPLOY_URL=https://your-app.example.com pnpm verify:prod
    ```
 
 ---
@@ -50,6 +55,7 @@ git push -u origin main
 - **Cookie-Free Public SSR/ISR**: Root layout and `(public)` pages never touch `cookies()` or `headers()`. Logged-in user state renders inside `<UserMenuIsland />` so public pages stay `x-vercel-cache: HIT`.
 - **Single-Source Bengali + Banglish Normalization**: `src/modules/directory/normalize-bn.ts` handles NFC, Bengali Unicode composition exclusions (`ড়/ঢ়/য়`), Khanda Ta (`ৎ`), Bengali digits (`০-৯` -> `0-9`), Dhaka stop-words, and ~100+ Banglish synonyms.
 - **Idempotent Synchronous Reviews**: `POST /api/reviews` uses 30s stale-lock recovery, Cloudflare Turnstile, merge-pointer following, velocity spam protection (>5 unverified 1-star in 60m -> `pending_moderation`), peppered HMAC-SHA256 TrxID deduplication, and synchronous rating counter updates inside one PostgreSQL ACID transaction.
+- **Locked Vertical Micro-Rating Registry**: `config/verticals.json` is the source of truth for launch vertical sub-ratings, bilingual labels, proof types, and Dhaka launch areas; unknown rating dimensions are rejected by the review service.
 - **Two-Bucket Cloudflare R2 Isolation**: `khuji-public` (Edge-cached WebP food photos ≤500 KB) vs. `khuji-private-proofs` (no public domain, 14-day R2 lifecycle purge, 90s admin presigned GET with `Content-Disposition: attachment`). Set `STORAGE_PROVIDER=supabase` if no USD card is available during beta.
 - **Zero-PII PDPA 2026 Compliance**: Explicit `user_consents` logging, `ON DELETE SET NULL` review erasure path, strict prohibition on NID uploads in `modules/claims`, and Sentry `beforeSend` regex scrubbing for BD phone numbers, emails, TrxIDs, and cards.
 

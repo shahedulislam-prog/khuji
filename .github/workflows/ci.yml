@@ -28,6 +28,7 @@ jobs:
         run: |
           python3 -m json.tool config/banglish-synonyms.json > /dev/null
           python3 -m json.tool config/dhaka-42-thanas.geojson > /dev/null
+          python3 -m json.tool config/verticals.json > /dev/null
           python3 -m json.tool config/takedowns.json > /dev/null
           python3 -m py_compile scripts/seed-dhaka-osm.py
 

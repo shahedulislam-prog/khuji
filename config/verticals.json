@@ -1,0 +1,66 @@
+{
+  "defaultLaunchAreas": [
+    "gulshan",
+    "banani",
+    "dhanmondi",
+    "uttara-east",
+    "uttara-west"
+  ],
+  "verticals": {
+    "dining": {
+      "categories": [
+        "dining",
+        "cafes",
+        "cafe",
+        "restaurants",
+        "restaurant",
+        "fast_food",
+        "bakery",
+        "food"
+      ],
+      "subRatings": [
+        { "key": "food_quality", "labelEn": "Food quality", "labelBn": "খাবারের মান" },
+        { "key": "service", "labelEn": "Service", "labelBn": "সেবা" },
+        { "key": "ambience", "labelEn": "Ambience", "labelBn": "পরিবেশ" },
+        { "key": "value_for_money", "labelEn": "Value for money", "labelBn": "দামের তুলনায় মান" }
+      ],
+      "allowedProofTypes": ["qr_bill", "receipt_photo", "bkash_trx", "nagad_trx"]
+    },
+    "retail": {
+      "categories": [
+        "retail",
+        "shops",
+        "shop",
+        "grocery",
+        "supermarket",
+        "clothing",
+        "electronics"
+      ],
+      "subRatings": [
+        { "key": "product_quality", "labelEn": "Product quality", "labelBn": "পণ্যের মান" },
+        { "key": "staff_service", "labelEn": "Staff service", "labelBn": "কর্মীদের সেবা" },
+        { "key": "selection", "labelEn": "Product selection", "labelBn": "পণ্যের বৈচিত্র্য" },
+        { "key": "value_for_money", "labelEn": "Value for money", "labelBn": "দামের তুলনায় মান" }
+      ],
+      "allowedProofTypes": ["qr_bill", "receipt_photo", "bkash_trx", "nagad_trx"]
+    },
+    "clinics": {
+      "categories": [
+        "clinics",
+        "clinic",
+        "hospital",
+        "doctor",
+        "dental",
+        "diagnostics",
+        "pharmacy"
+      ],
+      "subRatings": [
+        { "key": "doctor_care", "labelEn": "Doctor care", "labelBn": "চিকিৎসকের সেবা" },
+        { "key": "staff_service", "labelEn": "Staff service", "labelBn": "কর্মীদের সেবা" },
+        { "key": "cleanliness", "labelEn": "Cleanliness", "labelBn": "পরিচ্ছন্নতা" },
+        { "key": "wait_time", "labelEn": "Wait time", "labelBn": "অপেক্ষার সময়" }
+      ],
+      "allowedProofTypes": ["receipt_photo", "bkash_trx", "nagad_trx"]
+    }
+  }
+}

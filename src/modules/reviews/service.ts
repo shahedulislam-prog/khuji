@@ -15,6 +15,10 @@ import { computeProofHmac, hashRequestPayload } from "@/lib/privacy";
 import { uuidv7 } from "@/lib/uuidv7";
 import { detectReviewLanguage } from "@/modules/directory/normalize-bn";
 import {
+  isProofTypeAllowedForVertical,
+  validateSubRatingsForVertical,
+} from "@/lib/verticals";
+import {
   assertUserOwnsMediaKey,
   promoteReceiptProofToPermanentPrefix,
 } from "@/modules/media/service";
@@ -151,6 +155,7 @@ export async function submitReviewTransactional(params: {
       let bizRow: {
         id: string;
         slug: string;
+        category_slug: string;
         organization_id: string | null;
         status: string;
         merged_into_business_id: string | null;
@@ -159,7 +164,7 @@ export async function submitReviewTransactional(params: {
 
       for (let hop = 0; hop < 3; hop++) {
         const res = await tx.execute(sql`
-          SELECT id, slug, organization_id, status, merged_into_business_id, review_submission_state
+          SELECT id, slug, category_slug, organization_id, status, merged_into_business_id, review_submission_state
           FROM businesses
           WHERE id = ${targetBizId}::uuid
           FOR UPDATE
@@ -168,6 +173,7 @@ export async function submitReviewTransactional(params: {
           | {
               id: string;
               slug: string;
+              category_slug: string;
               organization_id: string | null;
               status: string;
               merged_into_business_id: string | null;
@@ -190,6 +196,29 @@ export async function submitReviewTransactional(params: {
           400,
           "BUSINESS_NOT_ACTIVE",
           "This business is not accepting reviews."
+        );
+      }
+
+      const invalidSubRatings = validateSubRatingsForVertical(
+        bizRow.category_slug,
+        params.input.subRatings
+      );
+      if (invalidSubRatings.length > 0) {
+        throw new ReviewServiceError(
+          400,
+          "INVALID_SUB_RATINGS",
+          `Unsupported sub-rating keys for ${bizRow.category_slug}: ${invalidSubRatings.join(", ")}.`
+        );
+      }
+
+      if (
+        params.input.proof &&
+        !isProofTypeAllowedForVertical(bizRow.category_slug, params.input.proof.proofType)
+      ) {
+        throw new ReviewServiceError(
+          400,
+          "INVALID_PROOF_TYPE",
+          `Proof type ${params.input.proof.proofType} is not allowed for ${bizRow.category_slug}.`
         );
       }
 
