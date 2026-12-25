@@ -29,7 +29,18 @@ TAKEDOWNS_PATH = ROOT / "config" / "takedowns.json"
 SYNONYMS_PATH = ROOT / "config" / "banglish-synonyms.json"
 THANAS_PATH = ROOT / "config" / "dhaka-42-thanas.geojson"
 
-OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+OVERPASS_MIRRORS = (
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+)
+OVERPASS_USER_AGENT = "KHUJI-Dhaka-Seeder/1.0"
+LAUNCH_WEDGE_BBOXES = (
+    ("Gulshan/Banani", (23.77, 90.39, 23.81, 90.43)),
+    ("Dhanmondi", (23.73, 90.36, 23.76, 90.39)),
+    ("Uttara", (23.86, 90.36, 23.89, 90.41)),
+    ("Mirpur/Mohammadpur", (23.75, 90.33, 23.82, 90.37)),
+)
 VERTICAL_AMENITY_MAP = {
     "dining": ["restaurant", "cafe", "fast_food", "bakery", "ice_cream"],
     "retail": ["supermarket", "clothes", "electronics", "books"],
@@ -92,18 +103,52 @@ def to_slug(name_en: str, area_slug: str, ext_id: str) -> str:
 
 def fetch_osm_dhaka_pois(vertical: str) -> List[dict]:
     amenities = "|".join(VERTICAL_AMENITY_MAP.get(vertical, VERTICAL_AMENITY_MAP["dining"]))
-    # Bounding box covering Dhaka Metropolitan (Gulshan, Banani, Dhanmondi, Uttara, Mirpur, Old Dhaka)
-    query = f"""
-    [out:json][timeout:45];
-    (
-      node["amenity"~"^({amenities})$"](23.69,90.33,23.91,90.47);
-      way["amenity"~"^({amenities})$"](23.69,90.33,23.91,90.47);
-    );
-    out center 2500;
-    """
-    resp = requests.post(OVERPASS_URL, data={"data": query}, timeout=60)
-    resp.raise_for_status()
-    return resp.json().get("elements", [])
+    elements_by_id: Dict[str, dict] = {}
+    headers = {"User-Agent": OVERPASS_USER_AGENT}
+
+    for box_index, (area, (south, west, north, east)) in enumerate(LAUNCH_WEDGE_BBOXES):
+        bbox = f"{south},{west},{north},{east}"
+        query = f"""
+        [out:json][timeout:45];
+        (
+          node["amenity"~"^({amenities})$"]({bbox});
+          way["amenity"~"^({amenities})$"]({bbox});
+        );
+        out center 2500;
+        """
+        last_error: Optional[Exception] = None
+        for attempt in range(len(OVERPASS_MIRRORS)):
+            mirror = OVERPASS_MIRRORS[(box_index + attempt) % len(OVERPASS_MIRRORS)]
+            try:
+                resp = requests.post(
+                    mirror,
+                    data={"data": query},
+                    headers=headers,
+                    timeout=60,
+                )
+                resp.raise_for_status()
+                area_elements = resp.json().get("elements", [])
+                for element in area_elements:
+                    elements_by_id[f"{element['type']}/{element['id']}"] = element
+                print(
+                    f"[seed-dhaka-osm] {area}: fetched {len(area_elements)} elements from {mirror}"
+                )
+                break
+            except (requests.RequestException, ValueError, KeyError) as error:
+                last_error = error
+                print(
+                    f"[seed-dhaka-osm] {area}: {mirror} failed ({error}); trying next mirror",
+                    file=sys.stderr,
+                )
+        else:
+            raise RuntimeError(
+                f"All Overpass mirrors failed for {area} ({bbox}): {last_error}"
+            ) from last_error
+
+    elements = list(elements_by_id.values())
+    if not elements:
+        raise RuntimeError("Overpass returned 0 OSM elements across all Dhaka launch wedges.")
+    return elements
 
 
 def main() -> int:
@@ -162,6 +207,9 @@ def main() -> int:
         })
 
     print(f"[seed-dhaka-osm] Prepared {len(records)} clean Dhaka records.")
+    if not records:
+        raise RuntimeError("Prepared 0 clean Dhaka records; refusing to continue with an empty seed.")
+
     if dry_run or not db_url:
         print("[seed-dhaka-osm] DRY_RUN or DATABASE_URL_DIRECT unset; exiting without DB write.")
         return 0
