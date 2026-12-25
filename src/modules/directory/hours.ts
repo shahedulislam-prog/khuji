@@ -106,6 +106,47 @@ export function buildWeeklyInt4Ranges(shifts: DailyShiftInput[]): string[] {
   return buildAndValidateWeeklyRanges(shifts).map((t) => t.literal);
 }
 
+export async function getBusinessHoursSchedule(params: {
+  sessionOrgId: string | null;
+  actorUserId: string;
+  businessId: string;
+}) {
+  return withTenantScope(params.sessionOrgId, params.actorUserId, async (tenant) => {
+    const [ownedBusiness] = await db
+      .select({ id: businesses.id })
+      .from(businesses)
+      .where(tenant.scope(businesses.organizationId, eq(businesses.id, params.businessId)))
+      .limit(1);
+
+    if (!ownedBusiness) {
+      throw new Error("Branch not found in your organization.");
+    }
+
+    const rows = await db
+      .select({ intervalRange: businessHours.intervalRange })
+      .from(businessHours)
+      .where(eq(businessHours.businessId, ownedBusiness.id));
+
+    return rows.flatMap(({ intervalRange }) => {
+      const match = /^\[(\d+),(\d+)\)$/.exec(intervalRange);
+      if (!match) {
+        throw new Error("Stored business hours interval is invalid.");
+      }
+      const start = Number(match[1]);
+      const end = Number(match[2]);
+      const dayOfWeek = Math.floor(start / MINUTES_PER_DAY);
+      const openMinute = start % MINUTES_PER_DAY;
+      const closeMinute = end % MINUTES_PER_DAY;
+      if (dayOfWeek > 6 || end <= start) return [];
+      return [{
+        dayOfWeek,
+        openTime: `${String(Math.floor(openMinute / 60)).padStart(2, "0")}:${String(openMinute % 60).padStart(2, "0")}`,
+        closeTime: `${String(Math.floor(closeMinute / 60)).padStart(2, "0")}:${String(closeMinute % 60).padStart(2, "0")}`,
+      }];
+    });
+  });
+}
+
 /**
  * Returns Asia/Dhaka (UTC+6, no DST) calendar components for any Date.
  */

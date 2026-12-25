@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getServerSessionUser } from "@/modules/auth/service";
 import {
   DailyShiftSchema,
+  getBusinessHoursSchedule,
   replaceBusinessHours,
   resolveBusinessOpenStatus,
 } from "@/modules/directory/hours";
@@ -14,10 +15,32 @@ const ReplaceHoursSchema = z.object({
 });
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
+  if (req.nextUrl.searchParams.get("schedule") === "1") {
+    const user = await getServerSessionUser(req.headers);
+    if (!user || (user.role !== "merchant" && user.role !== "admin")) {
+      return NextResponse.json({ error: "Merchant access required." }, { status: 403 });
+    }
+    try {
+      const shifts = await getBusinessHoursSchedule({
+        sessionOrgId: user.organizationId,
+        actorUserId: user.id,
+        businessId: id,
+      });
+      return NextResponse.json({ shifts });
+    } catch (err) {
+      if (err instanceof TenantScopeError) {
+        return NextResponse.json({ error: err.message }, { status: 403 });
+      }
+      return NextResponse.json(
+        { error: err instanceof Error ? err.message : "Unable to load business hours." },
+        { status: 404 }
+      );
+    }
+  }
   try {
     const status = await resolveBusinessOpenStatus(id);
     return NextResponse.json(status, {

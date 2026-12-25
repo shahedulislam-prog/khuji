@@ -1,4 +1,5 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
+import Link from "next/link";
 import { getBusinessBySlug } from "@/modules/directory/service";
 import { ReviewComposerIsland } from "@/components/ReviewComposerIsland";
 import { OpenStatusBadge } from "@/components/OpenStatusBadge";
@@ -68,6 +69,14 @@ export default async function BusinessProfilePage({
             </h1>
             <OpenStatusBadge businessId={business.id} />
             <p className="mt-2 text-sm text-slate-600">{business.addressEn ?? "Dhaka, Bangladesh"}</p>
+            {business.organizationId === null && (
+              <Link
+                href={`/claim?businessId=${encodeURIComponent(business.id)}&name=${encodeURIComponent(business.nameEn)}&slug=${encodeURIComponent(business.slug)}`}
+                className="mt-3 inline-block text-xs font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-brand-700"
+              >
+                Own this business? Claim free
+              </Link>
+            )}
           </div>
           <div className="rounded-xl bg-brand-50 px-4 py-3 text-right">
             <div className="text-2xl font-extrabold text-brand-800">{bayesianScore.toFixed(2)} ★</div>

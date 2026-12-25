@@ -52,7 +52,7 @@ export function UserMenuIsland() {
           For Merchants
         </Link>
         <a
-          href="/api/auth/signin/google"
+          href="/signin"
           className="rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700"
         >
           Sign in
@@ -70,9 +70,12 @@ export function UserMenuIsland() {
               Admin
             </Link>
           )}
-          <span className="max-w-24 truncate rounded-full bg-brand-100 px-2 py-1 font-medium text-brand-900 sm:max-w-none sm:px-3">
+          <Link
+            href="/account"
+            className="max-w-24 truncate rounded-full bg-brand-100 px-2 py-1 font-medium text-brand-900 hover:bg-brand-200 sm:max-w-none sm:px-3"
+          >
             {user.displayName ?? user.name ?? "Member"}
-          </span>
+          </Link>
         </>
       )}
     </div>

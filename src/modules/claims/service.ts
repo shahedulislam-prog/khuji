@@ -8,6 +8,10 @@ import {
   organizations,
   users,
 } from "@/db/schema";
+import {
+  assertUserOwnsMediaKey,
+  promoteReceiptProofToPermanentPrefix,
+} from "@/modules/media/service";
 import { uuidv7 } from "@/lib/uuidv7";
 
 // Explicitly prohibits National ID (NID) uploads per PDPA 2026 & privacy rules
@@ -19,6 +23,10 @@ export const SubmitClaimSchema = z.object({
   privateR2Key: z.string().min(5).max(300).optional(),
 });
 
+export function assertClaimProofKeyOwnership(userId: string, privateR2Key: string): void {
+  assertUserOwnsMediaKey(userId, privateR2Key, "tmp/claim_proof");
+}
+
 /**
  * Submits a race-safe merchant ownership claim.
  * Backed by partial unique index uq_active_claim on business_claims(business_id).
@@ -28,6 +36,16 @@ export async function submitBusinessClaim(params: {
   existingOrgId: string | null;
   input: z.infer<typeof SubmitClaimSchema>;
 }) {
+  let privateR2Key: string | null = null;
+  if (params.input.privateR2Key) {
+    assertClaimProofKeyOwnership(params.claimantUserId, params.input.privateR2Key);
+    privateR2Key = await promoteReceiptProofToPermanentPrefix(
+      params.claimantUserId,
+      params.input.privateR2Key,
+      "claim_proof"
+    );
+  }
+
   const txDb = getTxDb();
 
   return txDb.transaction(async (tx) => {
@@ -49,7 +67,7 @@ export async function submitBusinessClaim(params: {
       organizationId: orgId,
       claimantUserId: params.claimantUserId,
       proofType: params.input.proofType,
-      privateR2Key: params.input.privateR2Key ?? null,
+      privateR2Key,
       status: "pending",
     });
 
