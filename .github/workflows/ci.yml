@@ -23,7 +23,7 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
       - name: Run Backend Unit & Contract Suite
-        run: pnpm exec vitest run --exclude tests/integration/**
+        run: pnpm test:unit
       - name: Validate 42-Thana GeoJSON, Synonyms & Python OSM Seeder
         run: |
           python3 -m json.tool config/banglish-synonyms.json > /dev/null
