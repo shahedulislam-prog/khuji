@@ -34,45 +34,45 @@ export function UserMenuIsland() {
   }, []);
 
   return (
-    <div className="flex items-center gap-2 text-xs sm:gap-3 sm:text-sm">
+    <div className="flex items-center gap-2 text-sm sm:gap-3">
       <button
         type="button"
         onClick={() => setLanguage(language === "en" ? "bn" : "en")}
-        className="whitespace-nowrap rounded-md border border-slate-200 px-2 py-1.5 font-semibold text-slate-700 hover:bg-slate-100"
+        className="whitespace-nowrap rounded-full border border-mist px-3 py-2 text-xs font-semibold text-pine hover:bg-sage"
         aria-label={language === "en" ? "Switch language to Bengali" : "Switch language to English"}
       >
         {language === "en" ? "EN | বাংলা" : "বাংলা | EN"}
       </button>
       {!user ? (
         <>
-        <Link
-          href="/dashboard"
-          className="hidden rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 sm:inline"
-        >
-          For Merchants
-        </Link>
-        <a
-          href="/signin"
-          className="rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700"
-        >
-          Sign in
-        </a>
+          <Link
+            href="/dashboard"
+            className="hidden font-medium text-pine hover:underline sm:inline"
+          >
+            For Merchants
+          </Link>
+          <a
+            href="/signin"
+            className="inline-flex h-12 items-center justify-center rounded-full bg-pine px-6 text-sm font-medium text-white hover:bg-brand-700"
+          >
+            Log in / Sign up
+          </a>
         </>
       ) : (
         <>
           {(user.role === "merchant" || user.role === "admin") && (
-            <Link href="/dashboard" className="hidden font-medium text-brand-700 hover:underline sm:inline">
+            <Link href="/dashboard" className="hidden font-medium text-pine hover:underline sm:inline">
               B2B Portal
             </Link>
           )}
           {user.role === "admin" && (
-            <Link href="/admin" className="hidden font-medium text-amber-700 hover:underline sm:inline">
+            <Link href="/admin" className="hidden font-medium text-pine hover:underline sm:inline">
               Admin
             </Link>
           )}
           <Link
             href="/account"
-            className="max-w-24 truncate rounded-full bg-brand-100 px-2 py-1 font-medium text-brand-900 hover:bg-brand-200 sm:max-w-none sm:px-3"
+            className="max-w-24 truncate rounded-full bg-sage px-3 py-2 font-medium text-pine hover:bg-lime sm:max-w-none"
           >
             {user.displayName ?? user.name ?? "Member"}
           </Link>
