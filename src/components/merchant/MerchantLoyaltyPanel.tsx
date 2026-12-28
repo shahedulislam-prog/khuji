@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { LoyaltyPunchCard } from "@/components/consumer/LoyaltyPunchCard";
 
 interface BranchOption {
   id: string;
@@ -471,6 +472,21 @@ export function MerchantLoyaltyPanel({
             />
             Valid across all branches in my organization
           </label>
+          <div className="pt-2">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+              Live Punch Card Preview
+            </p>
+            <LoyaltyPunchCard
+              brandName={branches[0]?.nameEn ?? "Your Brand"}
+              programName={name || "Coffee Club"}
+              rewardTitle={rewardTitle || "Free specialty drink"}
+              stampsBalance={Math.min(2, stampsRequired)}
+              stampsRequired={stampsRequired}
+              cardType={cardType}
+              accentColor={accentColor}
+              isPreview
+            />
+          </div>
           <button
             type="submit"
             disabled={creating}

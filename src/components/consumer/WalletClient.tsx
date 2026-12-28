@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { LoyaltyPunchCard } from "@/components/consumer/LoyaltyPunchCard";
 
 interface WalletCard {
   id: string;
@@ -169,65 +170,24 @@ export function WalletClient() {
             first card code.
           </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {cards.map((card) => {
-              const progressPct = Math.min(
-                100,
-                Math.round((card.stampsBalance / Math.max(card.stampsRequired, 1)) * 100)
-              );
-              const rewardReady = card.stampsBalance >= card.stampsRequired;
-              return (
-                <article
-                  key={card.id}
-                  className="flex flex-col justify-between rounded-[20px] border border-mist bg-white p-5 shadow-sm"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-pine"
-                        style={{ backgroundColor: card.accentColor || "#D0E870" }}
-                      >
-                        {card.tier} · {card.cardType}
-                      </span>
-                      <code className="rounded bg-sage px-2.5 py-1 text-xs font-bold text-pine">
-                        {card.cardCode}
-                      </code>
-                    </div>
-                    <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-moss">
-                      {card.brandName}
-                    </p>
-                    <h3 className="mt-1 font-display text-xl font-semibold text-pine">
-                      {card.programName}
-                    </h3>
-                    <p className="mt-1 text-xs text-moss">Reward: {card.rewardTitle}</p>
-
-                    <div className="mt-4">
-                      <div className="flex items-center justify-between text-xs font-semibold text-pine">
-                        <span>
-                          {card.stampsBalance} of {card.stampsRequired} stamps
-                        </span>
-                        <span>{card.pointsBalance} PTS</span>
-                      </div>
-                      <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-sage">
-                        <div
-                          className="h-full rounded-full bg-pine transition-all"
-                          style={{ width: `${progressPct}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-mist pt-3 text-xs">
-                    <span className={rewardReady ? "font-bold text-emerald-700" : "text-moss"}>
-                      {rewardReady ? "Reward ready to redeem at counter!" : `${card.lifetimeVisits} visit(s)`}
-                    </span>
-                    <span className="font-semibold text-pine">
-                      ৳{card.lifetimeSpendBdt.toLocaleString()}
-                    </span>
-                  </div>
-                </article>
-              );
-            })}
+          <div className="grid gap-5 md:grid-cols-2">
+            {cards.map((card) => (
+              <LoyaltyPunchCard
+                key={card.id}
+                brandName={card.brandName}
+                programName={card.programName}
+                rewardTitle={card.rewardTitle}
+                stampsBalance={card.stampsBalance}
+                stampsRequired={card.stampsRequired}
+                pointsBalance={card.pointsBalance}
+                cardCode={card.cardCode}
+                tier={card.tier}
+                cardType={card.cardType}
+                accentColor={card.accentColor}
+                lifetimeVisits={card.lifetimeVisits}
+                lifetimeSpendBdt={card.lifetimeSpendBdt}
+              />
+            ))}
           </div>
         )}
       </section>
