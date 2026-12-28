@@ -36,51 +36,42 @@ export function LoyaltyPunchCard({
   const totalSlots = Math.min(Math.max(stampsRequired, 2), 12);
   const filledCount = Math.min(Math.max(stampsBalance, 0), totalSlots);
   const rewardReady = stampsBalance >= stampsRequired;
-  const colsClass =
-    totalSlots <= 5
-      ? "grid-cols-5"
-      : totalSlots <= 6
-      ? "grid-cols-3 sm:grid-cols-6"
-      : totalSlots <= 8
-      ? "grid-cols-4"
-      : "grid-cols-5";
 
   return (
-    <article className="overflow-hidden rounded-[20px] border-2 border-pine bg-cream shadow-sm">
-      {/* Top Dark Band (like classic stamp card header) */}
-      <div className="flex items-start justify-between gap-3 bg-pine px-5 py-4 text-cream">
+    <article className="w-full max-w-[360px] overflow-hidden rounded-[16px] border-2 border-pine bg-cream shadow-sm">
+      {/* Compact Header Band */}
+      <div className="flex items-center justify-between gap-2 bg-pine px-4 py-2.5 text-cream">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-lime">
-            {brandName} · {cardType} card
+          <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-lime">
+            {brandName} · {cardType}
           </p>
-          <h3 className="mt-0.5 truncate font-display text-xl font-semibold leading-tight">
+          <h3 className="truncate font-display text-base font-semibold leading-tight">
             {programName || "Your Loyalty Card"}
           </h3>
         </div>
         {cardCode ? (
-          <code className="shrink-0 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wider text-lime">
+          <code className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-lime">
             {cardCode}
           </code>
         ) : (
-          <span className="shrink-0 rounded-full bg-lime px-2.5 py-0.5 text-[10px] font-bold uppercase text-pine">
+          <span className="shrink-0 rounded-full bg-lime px-2 py-0.5 text-[9px] font-bold uppercase text-pine">
             {isPreview ? "Preview" : tier}
           </span>
         )}
       </div>
 
-      {/* Card Body with Stamp Punch Grid */}
-      <div className="px-5 py-4" style={{ backgroundColor: `${accentColor}26` }}>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-pine">
-            Collect {stampsRequired} stamps → <span className="font-bold">{rewardTitle || "Free reward"}</span>
+      {/* Cute Compact Punch Grid */}
+      <div className="px-4 py-3" style={{ backgroundColor: `${accentColor}26` }}>
+        <div className="mb-2.5 flex items-center justify-between gap-2 text-[11px]">
+          <span className="truncate font-semibold text-pine">
+            {stampsRequired} stamps → <span className="font-bold">{rewardTitle || "Free reward"}</span>
           </span>
-          <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-pine shadow-sm">
-            {filledCount} / {stampsRequired}
+          <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-pine shadow-sm">
+            {filledCount}/{stampsRequired}
           </span>
         </div>
 
-        {/* Punch Slots */}
-        <div className={`grid gap-2.5 ${colsClass}`}>
+        <div className="flex flex-wrap items-center gap-2">
           {Array.from({ length: totalSlots }, (_, idx) => {
             const isLast = idx === totalSlots - 1;
             const stamped = idx < filledCount;
@@ -88,35 +79,35 @@ export function LoyaltyPunchCard({
             return (
               <div
                 key={idx}
-                className={`relative flex aspect-square flex-col items-center justify-center rounded-full border-2 transition ${
+                className={`relative flex size-8 shrink-0 flex-col items-center justify-center rounded-full border-[1.5px] transition ${
                   stamped
                     ? "border-pine bg-pine text-lime shadow-sm"
                     : isLast
                     ? "border-dashed border-pine bg-lime/80 text-pine"
-                    : "border-pine/30 bg-white text-pine/55"
+                    : "border-pine/30 bg-white text-pine/60"
                 }`}
               >
                 {stamped ? (
                   isLast ? (
-                    <Sparkles className="size-4" aria-hidden />
+                    <Sparkles className="size-3.5" aria-hidden />
                   ) : (
-                    <Coffee className="size-4" aria-hidden />
+                    <Coffee className="size-3.5" aria-hidden />
                   )
                 ) : isLast ? (
                   <span className="flex flex-col items-center leading-none">
-                    <Gift className="size-3.5" aria-hidden />
-                    <span className="mt-0.5 text-[9px] font-extrabold tracking-tight">FREE</span>
+                    <Gift className="size-2.5" aria-hidden />
+                    <span className="text-[7px] font-extrabold tracking-tight">FREE</span>
                   </span>
                 ) : (
-                  <span className="text-xs font-bold">{idx + 1}</span>
+                  <span className="text-[10px] font-bold">{idx + 1}</span>
                 )}
 
                 {stamped && (
                   <span
                     aria-hidden
-                    className="absolute -bottom-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-lime text-pine"
+                    className="absolute -bottom-0.5 -right-0.5 flex size-3 items-center justify-center rounded-full bg-lime text-pine"
                   >
-                    <Check className="size-2.5 stroke-[3]" />
+                    <Check className="size-2 stroke-[3]" />
                   </span>
                 )}
               </div>
@@ -125,14 +116,14 @@ export function LoyaltyPunchCard({
         </div>
       </div>
 
-      {/* Footer Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-pine/15 bg-white px-5 py-3 text-xs">
-        <span className={rewardReady ? "font-bold text-emerald-700" : "font-medium text-moss"}>
+      {/* Compact Footer Strip */}
+      <div className="flex items-center justify-between gap-2 border-t border-pine/15 bg-white px-4 py-2 text-[11px]">
+        <span className={rewardReady ? "truncate font-bold text-emerald-700" : "truncate font-medium text-moss"}>
           {rewardReady
-            ? "Reward unlocked — show code at counter!"
-            : `${Math.max(stampsRequired - filledCount, 0)} more stamp(s) to free reward`}
+            ? "Reward ready!"
+            : `${Math.max(stampsRequired - filledCount, 0)} more to reward`}
         </span>
-        <div className="flex items-center gap-3 font-semibold text-pine">
+        <div className="flex shrink-0 items-center gap-1.5 font-semibold text-pine">
           <span className="uppercase">{tier}</span>
           <span>·</span>
           <span>{pointsBalance} PTS</span>
