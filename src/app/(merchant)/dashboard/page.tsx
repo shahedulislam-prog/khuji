@@ -11,6 +11,10 @@ import {
   YAxis,
 } from "recharts";
 
+import { MerchantLoyaltyPanel } from "@/components/merchant/MerchantLoyaltyPanel";
+import { MerchantOffersPanel, type PresetOfferDraft } from "@/components/merchant/MerchantOffersPanel";
+import { MerchantCustomersPanel } from "@/components/merchant/MerchantCustomersPanel";
+
 interface Branch {
   id: string;
   slug: string;
@@ -63,6 +67,9 @@ interface IssuedQr {
 
 const TABS = [
   ["overview", "Overview & BI"],
+  ["loyalty", "Loyalty Cards & Terminal"],
+  ["offers", "Offers & Campaigns"],
+  ["customers", "Customer CRM & AI"],
   ["inbox", "Recovery Inbox"],
   ["qr", "Counter QR & Trust Badge"],
   ["hours", "Branch Hours"],
@@ -83,6 +90,7 @@ export default function MerchantDashboardPage() {
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [hoursBusy, setHoursBusy] = useState(false);
   const [hoursMessage, setHoursMessage] = useState<string | null>(null);
+  const [presetOffer, setPresetOffer] = useState<PresetOfferDraft | null>(null);
   const [baseUrl, setBaseUrl] = useState("https://khuji.bd");
 
   useEffect(() => {
@@ -315,6 +323,23 @@ export default function MerchantDashboardPage() {
             </div>
           </section>
         </section>
+      )}
+
+      {tab === "loyalty" && (
+        <MerchantLoyaltyPanel branches={data.branches} selectedBranchId={branchId} />
+      )}
+
+      {tab === "offers" && (
+        <MerchantOffersPanel selectedBranchId={branchId} presetDraft={presetOffer} />
+      )}
+
+      {tab === "customers" && (
+        <MerchantCustomersPanel
+          onLaunchCampaign={(preset) => {
+            setPresetOffer(preset);
+            setTab("offers");
+          }}
+        />
       )}
 
       {tab === "inbox" && (

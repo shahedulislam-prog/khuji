@@ -1,9 +1,11 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import Link from "next/link";
 import { getBusinessBySlug } from "@/modules/directory/service";
+import { getBusinessLoyaltyAndOffers } from "@/modules/loyalty/service";
 import { ReviewComposerIsland } from "@/components/ReviewComposerIsland";
 import { OpenStatusBadge } from "@/components/OpenStatusBadge";
 import { LocalizedBusinessName } from "@/components/LocalizedBusinessName";
+import { JoinLoyaltyButton } from "@/components/consumer/JoinLoyaltyButton";
 
 export const revalidate = 300;
 
@@ -26,6 +28,10 @@ export default async function BusinessProfilePage({
   }
 
   const { business, bayesianScore, reviews } = resolved;
+  const { offers, programs } = await getBusinessLoyaltyAndOffers(
+    business.id,
+    business.organizationId
+  ).catch(() => ({ offers: [], programs: [] }));
   const ratingAvg =
     business.ratingCount > 0 ? Number((business.ratingSum / business.ratingCount).toFixed(2)) : 0;
 
@@ -86,6 +92,52 @@ export default async function BusinessProfilePage({
           </div>
         </div>
       </section>
+
+      {(programs.length > 0 || offers.length > 0) && (
+        <section className="grid gap-4 rounded-2xl border border-mist bg-white p-6 md:grid-cols-2">
+          {programs.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-moss">
+                Digital Loyalty Cards
+              </p>
+              {programs.map((prog) => (
+                <div key={prog.id} className="rounded-xl border border-mist bg-sage/40 p-4">
+                  <p className="text-sm font-bold text-pine">{prog.name}</p>
+                  <p className="mt-1 text-xs text-moss">
+                    Collect {prog.stampsRequired} stamps → {prog.rewardTitle}
+                  </p>
+                  <div className="mt-3">
+                    <JoinLoyaltyButton programId={prog.id} programName={prog.name} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {offers.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-moss">
+                Active Perks &amp; Offers
+              </p>
+              {offers.map((offer) => (
+                <div key={offer.id} className="rounded-xl border border-mist bg-[#F8F8F0] p-4">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-lime px-2.5 py-0.5 text-[10px] font-bold text-pine">
+                      {offer.badgeLabel}
+                    </span>
+                    {offer.promoCode && (
+                      <code className="rounded bg-white px-2 py-0.5 text-[11px] font-semibold">
+                        {offer.promoCode}
+                      </code>
+                    )}
+                  </div>
+                  <p className="mt-2 text-sm font-bold text-pine">{offer.title}</p>
+                  <p className="mt-1 text-xs text-moss">{offer.description}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <ReviewComposerIsland
         businessId={business.id}

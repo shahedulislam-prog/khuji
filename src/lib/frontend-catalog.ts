@@ -95,6 +95,7 @@ const primaryCategorySlug = CATEGORY_TILES[0]?.slug ?? "cafes";
 export const HEADER_NAV = [
   { href: "/discover", label: "Discover" },
   { href: `/categories/${primaryCategorySlug}`, label: "Categories" },
+  { href: "/offers", label: "Offers" },
   { href: "/dhaka/dhanmondi/cafes", label: "Stores" },
   { href: "/wallet", label: "My Rewards" },
 ] as const;

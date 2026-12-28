@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { TRUST_PANELS } from "@/lib/frontend-catalog";
+import { WalletClient } from "@/components/consumer/WalletClient";
+
+export const revalidate = 300;
 
 export default function WalletPage() {
   return (
@@ -7,31 +10,32 @@ export default function WalletPage() {
       <div className="khuji-page-gutter space-y-10">
         <div className="rounded-[24px] bg-pine p-8 text-cream lg:p-12">
           <p className="inline-flex h-7 items-center rounded-full bg-lime px-3.5 text-[10px] font-bold tracking-wide text-pine">
-            GOOD PLACES. REAL PROOF.
+            GOOD PLACES. REAL PERKS.
           </p>
           <h1 className="mt-5 font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-            Your KHUJI Trust Wallet
+            One wallet. So many little wins.
           </h1>
           <p className="mt-4 max-w-2xl text-base text-[#D6E1D9]">
-            Stage 1 tracks real transaction proofs — hashed bKash/Nagad TrxIDs, receipt photos
-            auto-purged after 14 days, and signed counter QR bills — without invented loyalty
-            points or hidden negative reviews.
+            All your favourite Dhaka loyalty cards, stamp progress, and verified transaction proofs
+            in one unified wallet.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/account"
+              href="/offers"
               className="inline-flex h-12 items-center rounded-full bg-lime px-8 text-sm font-medium text-pine"
             >
-              Open my account ↗
+              Explore live offers ↗
             </Link>
             <Link
               href="/discover"
               className="inline-flex h-12 items-center rounded-full border border-cream/30 px-8 text-sm font-medium text-cream"
             >
-              Explore Dhaka listings
+              Discover businesses
             </Link>
           </div>
         </div>
+
+        <WalletClient />
 
         <div className="grid gap-5 md:grid-cols-3">
           {TRUST_PANELS.map((panel, index) => (
