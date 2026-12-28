@@ -16,16 +16,42 @@ export type BusinessCardModel = {
   bayesianScore: number;
 };
 
+const CAFE_IMAGES = ["/images/card-cafe-1.jpg", "/images/card-cafe-2.jpg"] as const;
+
+function pickCardImage(slug: string, categorySlug: string): string {
+  let hash = 0;
+  for (let i = 0; i < slug.length; i++) {
+    hash = (hash * 31 + slug.charCodeAt(i)) >>> 0;
+  }
+  const cat = categorySlug.toLowerCase();
+  if (cat === "dining" || cat === "restaurants" || cat === "restaurant" || cat === "fast_food") {
+    return "/images/card-dining-1.jpg";
+  }
+  if (cat === "retail" || cat === "shops" || cat === "clinics") {
+    return hash % 2 === 0 ? "/images/hero-dhaka.jpg" : "/images/card-cafe-2.jpg";
+  }
+  return CAFE_IMAGES[hash % CAFE_IMAGES.length]!;
+}
+
 export function BusinessCard({ business }: { business: BusinessCardModel }) {
   const { isSaved, toggleSaved } = useSavedBusinesses();
   const saved = isSaved(business.id);
   const hasRatings = business.ratingCount > 0;
   const verified = business.verifiedRatingCount > 0;
+  const imageSrc = pickCardImage(business.slug, business.categorySlug);
 
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-[14px] bg-white">
-      <div className="relative h-[180px] bg-sage">
-        <span className="absolute left-3 top-3.5 rounded-[14px] bg-white px-3 py-1.5 text-[11px] font-semibold text-pine">
+    <article className="relative flex flex-col overflow-hidden rounded-[14px] border border-mist/60 bg-white">
+      <div className="relative h-[180px] overflow-hidden bg-sage">
+        <img
+          src={imageSrc}
+          alt={`${business.nameEn} in ${business.areaSlug}`}
+          width={400}
+          height={180}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+        />
+        <span className="absolute left-3 top-3.5 rounded-[14px] bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-pine shadow-sm backdrop-blur-sm">
           {business.areaSlug}
         </span>
         <button
@@ -33,7 +59,7 @@ export function BusinessCard({ business }: { business: BusinessCardModel }) {
           onClick={() => toggleSaved(business.id)}
           aria-pressed={saved}
           aria-label={saved ? "Remove from saved businesses" : "Save business"}
-          className="absolute right-3 top-3.5 flex size-[34px] items-center justify-center rounded-full bg-white text-lg text-pine"
+          className="absolute right-3 top-3.5 flex size-[34px] items-center justify-center rounded-full bg-white/95 text-lg text-pine shadow-sm backdrop-blur-sm"
         >
           {saved ? "♥" : "♡"}
         </button>
