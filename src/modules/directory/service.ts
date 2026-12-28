@@ -7,6 +7,11 @@ import {
   reviews,
 } from "@/db/schema";
 import { computeBayesianScore } from "@/lib/bayesian";
+import {
+  isLocalDemoMode,
+  localGetBusinessBySlug,
+  localSearchBusinesses,
+} from "@/lib/local-store";
 import { uuidv7 } from "@/lib/uuidv7";
 import {
   normalizeBnText,
@@ -61,6 +66,9 @@ export async function searchBusinesses(
   radiusUsedMeters: number | null;
   items: BusinessSearchCard[];
 }> {
+  if (isLocalDemoMode()) {
+    return localSearchBusinesses(input);
+  }
   const limit = Math.min(Math.max(input.limit ?? 20, 1), 50);
   const normalizedQuery = input.query ? normalizeBnText(input.query) : "";
   const hasGeo = typeof input.lat === "number" && typeof input.lng === "number";
@@ -196,6 +204,9 @@ export async function searchBusinesses(
  * Resolves a canonical business profile by slug, checking business_aliases for 302/301 redirects.
  */
 export async function getBusinessBySlug(slug: string) {
+  if (isLocalDemoMode()) {
+    return localGetBusinessBySlug(slug);
+  }
   const cleanSlug = slug.trim().toLowerCase();
 
   const [biz] = await db

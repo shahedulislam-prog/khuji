@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { withTenantScope } from "@/lib/tenant";
+import { isLocalDemoMode } from "@/lib/local-store";
 
 /**
  * Stage 1 Lightweight BI Nightly Rollup (runs inside daily /api/cron/reconcile).
@@ -84,6 +85,7 @@ export async function runNightlyMetricsRollup(lookbackDays = 2): Promise<{ rowsU
  * Reads 30-day rolled-up BI metrics strictly scoped to the merchant's server session orgId.
  */
 export async function getRolledUpOrgMetrics(sessionOrgId: string | null, actorUserId: string, days = 30) {
+  if (isLocalDemoMode()) return [];
   const safeDays = Math.min(Math.max(days, 7), 90);
   return withTenantScope(sessionOrgId, actorUserId, async (tenant) => {
     const res = await db.execute(sql`

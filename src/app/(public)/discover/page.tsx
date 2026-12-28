@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { searchBusinesses } from "@/modules/directory/service";
 import { BusinessCard } from "@/components/consumer/BusinessCard";
+import { NearMeCafesSection } from "@/components/consumer/NearMeCafesSection";
 import { CATEGORY_TILES, LAUNCH_AREAS } from "@/lib/frontend-catalog";
 
 export const revalidate = 300;
@@ -62,6 +63,8 @@ export default async function DiscoverPage() {
             </button>
           </form>
         </div>
+
+        <NearMeCafesSection category="cafes" />
 
         <div>
           <h2 className="text-sm font-bold uppercase tracking-wide text-moss">Browse by category</h2>

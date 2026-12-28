@@ -3,6 +3,12 @@ import { and, desc, eq, gt, sql } from "drizzle-orm";
 import { db, getTxDb } from "@/db";
 import { auditLogs, sessions, users, verifications } from "@/db/schema";
 import { computeProofHmac, hashIpAddress } from "@/lib/privacy";
+import {
+  isLocalDemoMode,
+  localCreateSessionForUser,
+  readLocalStore,
+  writeLocalStore,
+} from "@/lib/local-store";
 import { checkEmailOtpLimit } from "@/lib/rate-limit";
 import { uuidv7 } from "@/lib/uuidv7";
 import { sendEmailOtp } from "@/modules/notifications/service";
@@ -58,6 +64,24 @@ export async function requestEmailOtp(params: {
   const hashed = hashOtpCode(normalizedEmail, code);
   const expiresAt = new Date(Date.now() + OTP_TTL_MS);
 
+  if (isLocalDemoMode()) {
+    const store = readLocalStore();
+    store.otps = store.otps.filter((o) => o.identifier !== `otp:${normalizedEmail}`);
+    store.otps.push({
+      identifier: `otp:${normalizedEmail}`,
+      value: hashed,
+      expiresAt: expiresAt.toISOString(),
+      attempts: 0,
+    });
+    writeLocalStore(store);
+    return {
+      sent: true,
+      expiresInSeconds: Math.round(OTP_TTL_MS / 1000),
+      provider: "dev_local" as const,
+      devOtpCode: code,
+    };
+  }
+
   // Clean prior unverified codes for this email so only latest code is active
   await db.delete(verifications).where(eq(verifications.identifier, `otp:${normalizedEmail}`));
 
@@ -90,6 +114,46 @@ export async function verifyEmailOtpAndCreateSession(params: {
 }) {
   const normalizedEmail = params.email.trim().toLowerCase();
   const identifier = `otp:${normalizedEmail}`;
+
+  if (isLocalDemoMode()) {
+    const store = readLocalStore();
+    const record = store.otps.find(
+      (o) => o.identifier === identifier && new Date(o.expiresAt).getTime() > Date.now()
+    );
+    if (!record) {
+      throw new AuthOtpError(400, "OTP_EXPIRED", "Verification code is invalid or expired.");
+    }
+    if (record.attempts >= MAX_OTP_ATTEMPTS) {
+      store.otps = store.otps.filter((o) => o.identifier !== identifier);
+      writeLocalStore(store);
+      throw new AuthOtpError(429, "OTP_LOCKED", "Maximum verification attempts exceeded.");
+    }
+    const expectedBuf = Buffer.from(record.value, "hex");
+    const actualBuf = Buffer.from(hashOtpCode(normalizedEmail, params.code), "hex");
+    const matched =
+      expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
+    if (!matched) {
+      record.attempts += 1;
+      writeLocalStore(store);
+      throw new AuthOtpError(401, "OTP_INVALID", "Incorrect verification code.");
+    }
+    store.otps = store.otps.filter((o) => o.identifier !== identifier);
+    let user = store.users.find((u) => u.email.toLowerCase() === normalizedEmail);
+    if (!user) {
+      user = {
+        id: uuidv7(),
+        email: normalizedEmail,
+        displayName: params.displayName?.trim() || normalizedEmail.split("@")[0] || "Dhaka Reviewer",
+        role: "consumer",
+        organizationId: null,
+      };
+      store.users.push(user);
+    }
+    writeLocalStore(store);
+    const { sessionToken, expiresAt } = localCreateSessionForUser(user);
+    return { user, sessionToken, expiresAt };
+  }
+
   const txDb = getTxDb();
 
   return txDb.transaction(async (tx) => {

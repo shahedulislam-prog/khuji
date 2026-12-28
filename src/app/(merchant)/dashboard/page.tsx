@@ -233,12 +233,28 @@ export default function MerchantDashboardPage() {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        <h1 className="text-xl font-bold text-slate-900">KHUJI Merchant Intelligence Portal</h1>
-        <p className="mt-2 text-sm text-slate-600">{error}</p>
-        <p className="mt-2 text-xs text-slate-500">
-          Neutrality Guarantee: Basic listings, owner replies, and counter QR codes remain free forever. Verified negative reviews can never be deleted or hidden.
-        </p>
+      <div className="khuji-page-gutter py-10">
+        <div className="mx-auto max-w-xl rounded-[20px] border border-mist bg-white p-8">
+          <h1 className="font-display text-2xl font-bold text-pine">KHUJI Merchant Intelligence Portal</h1>
+          <p className="mt-2 text-sm text-moss">{error}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href="/signin"
+              className="inline-flex h-11 items-center rounded-full bg-pine px-6 text-sm font-medium text-white hover:bg-brand-700"
+            >
+              Sign in / Demo Merchant ↗
+            </a>
+            <a
+              href="/claim"
+              className="inline-flex h-11 items-center rounded-full border border-mist px-6 text-sm font-medium text-pine hover:bg-sage"
+            >
+              Claim a business
+            </a>
+          </div>
+          <p className="mt-4 text-xs text-moss">
+            Neutrality Guarantee: Basic listings, owner replies, and counter QR codes remain free forever. Verified negative reviews can never be deleted or hidden.
+          </p>
+        </div>
       </div>
     );
   }

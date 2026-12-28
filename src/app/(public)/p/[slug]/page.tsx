@@ -58,7 +58,7 @@ export default async function BusinessProfilePage({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="khuji-page-gutter space-y-6 py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

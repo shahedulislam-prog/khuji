@@ -24,6 +24,7 @@ export function SignInForm() {
   const [consented, setConsented] = useState(false);
   const [verified, setVerified] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -81,8 +82,12 @@ export function SignInForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, turnstileToken: turnstileToken || undefined }),
       });
-      const payload = (await response.json()) as { error?: string };
+      const payload = (await response.json()) as { error?: string; devOtpCode?: string };
       if (!response.ok) throw new Error(payload.error ?? "Could not send a sign-in code.");
+      if (payload.devOtpCode) {
+        setDevOtpHint(payload.devOtpCode);
+        setCode(payload.devOtpCode);
+      }
       setStep("verify");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not send a sign-in code.");
@@ -137,6 +142,25 @@ export function SignInForm() {
     } catch (oauthError) {
       window.sessionStorage.removeItem("khuji_pending_tos_2026.1");
       setError(oauthError instanceof Error ? oauthError.message : "Google sign-in is unavailable.");
+      setBusy(false);
+    }
+  }
+
+  async function demoSignIn(role: "consumer" | "merchant") {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/demo-merchant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ role }),
+      });
+      const payload = (await res.json()) as { error?: string };
+      if (!res.ok) throw new Error(payload.error ?? "Demo sign-in failed.");
+      window.location.assign(role === "merchant" ? "/dashboard" : "/wallet");
+    } catch (demoErr) {
+      setError(demoErr instanceof Error ? demoErr.message : "Demo sign-in failed.");
       setBusy(false);
     }
   }
@@ -215,6 +239,11 @@ export function SignInForm() {
           ) : (
             <form onSubmit={verifyCode} className="space-y-3">
               <p className="text-sm text-slate-600">Enter the six-digit code sent to {email}.</p>
+              {devOtpHint && (
+                <p className="rounded-lg bg-sage p-2.5 text-xs font-semibold text-pine">
+                  Local Dev Mode — Verification code: <code>{devOtpHint}</code>
+                </p>
+              )}
               <label className="block text-sm font-medium text-slate-700">
                 Display name (optional)
                 <input
@@ -254,6 +283,29 @@ export function SignInForm() {
         </>
       )}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      <div className="border-t border-slate-200 pt-4">
+        <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+          Quick Local Preview Accounts
+        </p>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void demoSignIn("consumer")}
+            className="rounded-lg border border-slate-300 bg-cream px-3 py-2 text-xs font-semibold text-pine hover:bg-sage"
+          >
+            Demo Consumer (Wallet)
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void demoSignIn("merchant")}
+            className="rounded-lg bg-pine px-3 py-2 text-xs font-semibold text-white hover:bg-brand-700"
+          >
+            Demo Merchant (Portal)
+          </button>
+        </div>
+      </div>
     </section>
   );
 }

@@ -11,6 +11,13 @@ import {
   users,
 } from "@/db/schema";
 import { withTenantScope } from "@/lib/tenant";
+import {
+  isLocalDemoMode,
+  localGetMerchantInsights,
+  localIssueStampOrRedeem,
+  readLocalStore,
+  writeLocalStore,
+} from "@/lib/local-store";
 import { uuidv7 } from "@/lib/uuidv7";
 
 export type CardType = "stamp" | "points" | "tier";
@@ -94,6 +101,16 @@ export function segmentCustomer(input: {
 
 export async function listOrgLoyaltyPrograms(sessionOrgId: string | null, actorUserId: string) {
   return withTenantScope(sessionOrgId, actorUserId, async (tenant) => {
+    if (isLocalDemoMode()) {
+      const store = readLocalStore();
+      return store.programs
+        .filter((p) => p.organizationId === tenant.organizationId)
+        .map((p) => ({
+          ...p,
+          createdAt: new Date(p.createdAt),
+          memberCount: store.cards.filter((c) => c.programId === p.id).length,
+        }));
+    }
     const programs = await db
       .select({
         id: loyaltyPrograms.id,
@@ -141,6 +158,25 @@ export async function createLoyaltyProgram(params: {
   accentColor?: string;
 }) {
   return withTenantScope(params.sessionOrgId, params.actorUserId, async (tenant) => {
+    if (isLocalDemoMode()) {
+      const store = readLocalStore();
+      const created = {
+        id: uuidv7(),
+        organizationId: tenant.organizationId,
+        businessId: params.businessId || null,
+        name: params.name.trim(),
+        cardType: params.cardType,
+        stampsRequired: Math.min(Math.max(params.stampsRequired, 2), 20),
+        pointsPer100Bdt: Math.min(Math.max(params.pointsPer100Bdt, 1), 100),
+        rewardTitle: params.rewardTitle.trim(),
+        accentColor: params.accentColor ?? "#D0E870",
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      };
+      store.programs.unshift(created);
+      writeLocalStore(store);
+      return created;
+    }
     if (params.businessId) {
       const [branch] = await db
         .select({ id: businesses.id })
@@ -179,6 +215,16 @@ export async function toggleLoyaltyProgram(params: {
   isActive: boolean;
 }) {
   return withTenantScope(params.sessionOrgId, params.actorUserId, async (tenant) => {
+    if (isLocalDemoMode()) {
+      const store = readLocalStore();
+      const prog = store.programs.find(
+        (p) => p.id === params.programId && p.organizationId === tenant.organizationId
+      );
+      if (!prog) throw new Error("Loyalty program not found in your organization.");
+      prog.isActive = params.isActive;
+      writeLocalStore(store);
+      return prog;
+    }
     const [updated] = await db
       .update(loyaltyPrograms)
       .set({ isActive: params.isActive, updatedAt: new Date() })
@@ -202,6 +248,20 @@ export async function issueLoyaltyStampOrRedeem(params: {
   note?: string;
 }) {
   return withTenantScope(params.sessionOrgId, params.actorUserId, async (tenant) => {
+    if (isLocalDemoMode()) {
+      return localIssueStampOrRedeem({
+        orgId: tenant.organizationId,
+        actorUserId: tenant.actorUserId,
+        programId: params.programId,
+        businessId: params.businessId,
+        cardCode: params.cardCode,
+        customerEmail: params.customerEmail,
+        action: params.action,
+        stamps: params.stamps,
+        spendBdt: params.spendBdt,
+        note: params.note,
+      });
+    }
     const txDb = getTxDb();
 
     return txDb.transaction(async (tx) => {
@@ -360,6 +420,21 @@ export async function issueLoyaltyStampOrRedeem(params: {
 
 export async function listOrgOffers(sessionOrgId: string | null, actorUserId: string) {
   return withTenantScope(sessionOrgId, actorUserId, async (tenant) => {
+    if (isLocalDemoMode()) {
+      const store = readLocalStore();
+      return store.offers
+        .filter((o) => o.organizationId === tenant.organizationId)
+        .map((o) => {
+          const biz = store.businesses.find((b) => b.id === o.businessId);
+          return {
+            ...o,
+            businessName: biz?.nameEn ?? "Branch",
+            businessSlug: biz?.slug ?? "",
+            validUntil: o.validUntil ? new Date(o.validUntil) : null,
+            createdAt: new Date(o.createdAt),
+          };
+        });
+    }
     return db
       .select({
         id: merchantOffers.id,
@@ -395,6 +470,26 @@ export async function createMerchantOffer(params: {
   validUntil?: Date | null;
 }) {
   return withTenantScope(params.sessionOrgId, params.actorUserId, async (tenant) => {
+    if (isLocalDemoMode()) {
+      const store = readLocalStore();
+      const created = {
+        id: uuidv7(),
+        organizationId: tenant.organizationId,
+        businessId: params.businessId,
+        title: params.title.trim(),
+        description: params.description.trim(),
+        badgeLabel: params.badgeLabel.trim().toUpperCase().slice(0, 24),
+        offerType: params.offerType,
+        promoCode: params.promoCode?.trim().toUpperCase() || null,
+        validUntil: params.validUntil ? params.validUntil.toISOString() : null,
+        isActive: true,
+        redemptionCount: 0,
+        createdAt: new Date().toISOString(),
+      };
+      store.offers.unshift(created);
+      writeLocalStore(store);
+      return created;
+    }
     const [branch] = await db
       .select({ id: businesses.id })
       .from(businesses)
@@ -431,6 +526,16 @@ export async function toggleMerchantOffer(params: {
   isActive: boolean;
 }) {
   return withTenantScope(params.sessionOrgId, params.actorUserId, async (tenant) => {
+    if (isLocalDemoMode()) {
+      const store = readLocalStore();
+      const offer = store.offers.find(
+        (o) => o.id === params.offerId && o.organizationId === tenant.organizationId
+      );
+      if (!offer) throw new Error("Offer not found in your organization.");
+      offer.isActive = params.isActive;
+      writeLocalStore(store);
+      return offer;
+    }
     const [updated] = await db
       .update(merchantOffers)
       .set({ isActive: params.isActive })
@@ -446,6 +551,9 @@ export async function getMerchantCustomerInsights(
   actorUserId: string
 ) {
   return withTenantScope(sessionOrgId, actorUserId, async (tenant) => {
+    if (isLocalDemoMode()) {
+      return localGetMerchantInsights(tenant.organizationId);
+    }
     const rows = await db
       .select({
         cardId: loyaltyCards.id,
@@ -547,6 +655,48 @@ export async function getMerchantCustomerInsights(
 }
 
 export async function listUserWallet(userId: string) {
+  if (isLocalDemoMode()) {
+    const store = readLocalStore();
+    const cards = store.cards
+      .filter((c) => c.userId === userId)
+      .map((c) => {
+        const prog = store.programs.find((p) => p.id === c.programId);
+        const org = store.organizations.find((o) => o.id === c.organizationId);
+        return {
+          ...c,
+          lastActivityAt: new Date(c.lastActivityAt),
+          programName: prog?.name ?? "Loyalty Card",
+          cardType: prog?.cardType ?? "stamp",
+          stampsRequired: prog?.stampsRequired ?? 6,
+          rewardTitle: prog?.rewardTitle ?? "Reward",
+          accentColor: prog?.accentColor ?? "#D0E870",
+          brandName: org?.brandName ?? "KHUJI Merchant",
+        };
+      });
+    const cardIds = new Set(cards.map((c) => c.id));
+    const transactions = store.transactions
+      .filter((t) => cardIds.has(t.cardId))
+      .slice(0, 30)
+      .map((t) => ({ ...t, createdAt: new Date(t.createdAt) }));
+    const availablePrograms = store.programs
+      .filter((p) => p.isActive)
+      .map((p) => {
+        const org = store.organizations.find((o) => o.id === p.organizationId);
+        const biz = store.businesses.find((b) => b.id === p.businessId);
+        return {
+          id: p.id,
+          name: p.name,
+          cardType: p.cardType,
+          stampsRequired: p.stampsRequired,
+          rewardTitle: p.rewardTitle,
+          brandName: org?.brandName ?? "KHUJI Merchant",
+          businessSlug: biz?.slug ?? null,
+          businessName: biz?.nameEn ?? null,
+          areaSlug: biz?.areaSlug ?? null,
+        };
+      });
+    return { cards, transactions, availablePrograms };
+  }
   const cards = await db
     .select({
       id: loyaltyCards.id,
@@ -615,6 +765,31 @@ export async function listUserWallet(userId: string) {
 }
 
 export async function joinLoyaltyProgram(userId: string, programId: string) {
+  if (isLocalDemoMode()) {
+    const store = readLocalStore();
+    const prog = store.programs.find((p) => p.id === programId && p.isActive);
+    if (!prog) throw new Error("Loyalty program is not active or does not exist.");
+    const existing = store.cards.find((c) => c.programId === prog.id && c.userId === userId);
+    if (existing) return existing;
+    const created = {
+      id: uuidv7(),
+      programId: prog.id,
+      organizationId: prog.organizationId,
+      userId,
+      cardCode: generateCardCode(),
+      stampsBalance: 0,
+      pointsBalance: 0,
+      lifetimeVisits: 0,
+      lifetimeSpendBdt: 0,
+      rewardsRedeemed: 0,
+      tier: "member" as const,
+      lastActivityAt: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+    store.cards.unshift(created);
+    writeLocalStore(store);
+    return created;
+  }
   const [program] = await db
     .select()
     .from(loyaltyPrograms)
@@ -650,6 +825,30 @@ export async function joinLoyaltyProgram(userId: string, programId: string) {
 }
 
 export async function listPublicOffers(limit = 18) {
+  if (isLocalDemoMode()) {
+    const store = readLocalStore();
+    return store.offers
+      .filter((o) => o.isActive)
+      .slice(0, Math.min(limit, 50))
+      .map((o) => {
+        const biz = store.businesses.find((b) => b.id === o.businessId);
+        return {
+          id: o.id,
+          title: o.title,
+          description: o.description,
+          badgeLabel: o.badgeLabel,
+          offerType: o.offerType,
+          promoCode: o.promoCode,
+          validUntil: o.validUntil ? new Date(o.validUntil) : null,
+          businessId: o.businessId,
+          businessSlug: biz?.slug ?? "",
+          businessName: biz?.nameEn ?? "Dhaka Business",
+          areaSlug: biz?.areaSlug ?? "dhaka",
+          categorySlug: biz?.categorySlug ?? "cafes",
+          verifiedRatingCount: biz?.verifiedRatingCount ?? 0,
+        };
+      });
+  }
   return db
     .select({
       id: merchantOffers.id,
@@ -674,6 +873,23 @@ export async function listPublicOffers(limit = 18) {
 }
 
 export async function getBusinessLoyaltyAndOffers(businessId: string, organizationId: string | null) {
+  if (isLocalDemoMode()) {
+    const store = readLocalStore();
+    return {
+      offers: store.offers
+        .filter((o) => o.businessId === businessId && o.isActive)
+        .map((o) => ({
+          ...o,
+          validUntil: o.validUntil ? new Date(o.validUntil) : null,
+          createdAt: new Date(o.createdAt),
+        })),
+      programs: organizationId
+        ? store.programs
+            .filter((p) => p.organizationId === organizationId && p.isActive)
+            .map((p) => ({ ...p, createdAt: new Date(p.createdAt), updatedAt: new Date(p.createdAt) }))
+        : [],
+    };
+  }
   const offers = await db
     .select()
     .from(merchantOffers)

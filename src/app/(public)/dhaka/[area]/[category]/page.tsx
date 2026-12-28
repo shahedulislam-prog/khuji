@@ -61,7 +61,7 @@ export default async function AreaCategoryPage({
     }));
 
   return (
-    <div className="space-y-6">
+    <div className="khuji-page-gutter space-y-6 py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">

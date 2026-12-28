@@ -4,6 +4,12 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { hashIpAddress } from "@/lib/privacy";
+import {
+  isLocalDemoMode,
+  localGetSessionByToken,
+  readLocalStore,
+  writeLocalStore,
+} from "@/lib/local-store";
 import { uuidv7 } from "@/lib/uuidv7";
 
 /**
@@ -54,6 +60,22 @@ export interface ServerSessionUser {
  * MUST ONLY be called in API Route Handlers, (merchant) layouts, or (admin) layouts — NEVER on (public) routes.
  */
 export async function getServerSessionUser(headers: Headers): Promise<ServerSessionUser | null> {
+  if (isLocalDemoMode()) {
+    const cookieHeader = headers.get("cookie") ?? "";
+    const match = /(?:^|;\s*)better-auth\.session_token=([^;]+)/.exec(cookieHeader);
+    const token = match?.[1] ? decodeURIComponent(match[1]) : undefined;
+    const localUser = localGetSessionByToken(token);
+    return localUser
+      ? {
+          id: localUser.id,
+          email: localUser.email,
+          displayName: localUser.displayName,
+          role: localUser.role,
+          organizationId: localUser.organizationId,
+        }
+      : null;
+  }
+
   const session = await auth.api.getSession({ headers });
   if (!session?.user?.id) return null;
 
@@ -88,6 +110,7 @@ export async function recordUserConsent(params: {
   policyVersion: string;
   clientIp: string;
 }) {
+  if (isLocalDemoMode()) return;
   await db.insert(schema.userConsents).values({
     id: uuidv7(),
     userId: params.userId,
@@ -103,5 +126,12 @@ export async function recordUserConsent(params: {
  * Reviews retain anonymized rating math via ON DELETE SET NULL on reviews.user_id.
  */
 export async function eraseUserAccountPdpa(userId: string) {
+  if (isLocalDemoMode()) {
+    const store = readLocalStore();
+    store.users = store.users.filter((u) => u.id !== userId);
+    store.sessions = store.sessions.filter((s) => s.userId !== userId);
+    writeLocalStore(store);
+    return;
+  }
   await db.delete(schema.users).where(eq(schema.users.id, userId));
 }
