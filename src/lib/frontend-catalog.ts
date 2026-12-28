@@ -2,6 +2,8 @@ import registry from "@config/verticals.json";
 
 type VerticalRecord = {
   categories: string[];
+  subRatings?: Array<{ key: string; labelEn: string; labelBn: string }>;
+  allowedProofTypes?: string[];
 };
 
 type VerticalsFile = {
@@ -11,15 +13,35 @@ type VerticalsFile = {
 
 const data = registry as VerticalsFile;
 
-const AREA_COPY: Record<string, { nameEn: string; nameBn: string }> = {
-  gulshan: { nameEn: "Gulshan", nameBn: "গুলশান" },
-  banani: { nameEn: "Banani", nameBn: "বনানী" },
-  dhanmondi: { nameEn: "Dhanmondi", nameBn: "ধানমন্ডি" },
-  "uttara-east": { nameEn: "Uttara East", nameBn: "উত্তরা পূর্ব" },
-  "uttara-west": { nameEn: "Uttara West", nameBn: "উত্তরা পশ্চিম" },
+const AREA_COPY: Record<string, { nameEn: string; nameBn: string; vibe: string }> = {
+  gulshan: {
+    nameEn: "Gulshan",
+    nameBn: "গুলশান",
+    vibe: "Specialty cafes, dining & flagship clinics",
+  },
+  banani: {
+    nameEn: "Banani",
+    nameBn: "বনানী",
+    vibe: "Roasteries, boutiques & late-night kitchens",
+  },
+  dhanmondi: {
+    nameEn: "Dhanmondi",
+    nameBn: "ধানমন্ডি",
+    vibe: "Lakeside walks, bookstores & comfort food",
+  },
+  "uttara-east": {
+    nameEn: "Uttara East",
+    nameBn: "উত্তরা পূর্ব",
+    vibe: "Neighbourhood bakeries, retail & family dining",
+  },
+  "uttara-west": {
+    nameEn: "Uttara West",
+    nameBn: "উত্তরা পশ্চিম",
+    vibe: "Quiet cafes, clinics & everyday essentials",
+  },
 };
 
-function titleFromSlug(slug: string): string {
+export function titleFromSlug(slug: string): string {
   return slug
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -32,6 +54,7 @@ export const LAUNCH_AREAS = data.defaultLaunchAreas
     slug,
     nameEn: AREA_COPY[slug]?.nameEn ?? titleFromSlug(slug),
     nameBn: AREA_COPY[slug]?.nameBn ?? titleFromSlug(slug),
+    vibe: AREA_COPY[slug]?.vibe ?? "Verified Dhaka neighbourhood listings",
   }));
 
 const seenCategories = new Set<string>();
@@ -48,6 +71,17 @@ export const CATEGORY_TILES = Object.values(data.verticals)
     labelEn: titleFromSlug(slug),
     href: `/categories/${slug}` as const,
   }));
+
+export const ALL_CATEGORIES = Object.entries(data.verticals).flatMap(([verticalKey, vertical]) =>
+  vertical.categories.map((slug) => ({
+    slug,
+    labelEn: titleFromSlug(slug),
+    verticalKey,
+    subRatings: vertical.subRatings ?? [],
+    allowedProofTypes: vertical.allowedProofTypes ?? [],
+    href: `/categories/${slug}` as const,
+  }))
+);
 
 export const SEARCH_CHIPS = [
   { label: "Cafes in Gulshan", q: "cafe", area: "gulshan" },
