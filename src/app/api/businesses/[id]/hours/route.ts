@@ -9,6 +9,7 @@ import {
   resolveBusinessOpenStatus,
 } from "@/modules/directory/hours";
 import { TenantScopeError } from "@/lib/tenant";
+import { isLocalDemoMode, readLocalStore, writeLocalStore } from "@/lib/local-store";
 
 const ReplaceHoursSchema = z.object({
   shifts: z.array(DailyShiftSchema).max(28),
@@ -23,6 +24,14 @@ export async function GET(
     const user = await getServerSessionUser(req.headers);
     if (!user || (user.role !== "merchant" && user.role !== "admin")) {
       return NextResponse.json({ error: "Merchant access required." }, { status: 403 });
+    }
+    if (isLocalDemoMode()) {
+      const store = readLocalStore();
+      const biz = store.businesses.find(
+        (b) => b.id === id && b.organizationId === user.organizationId
+      );
+      if (!biz) return NextResponse.json({ error: "Branch not found." }, { status: 404 });
+      return NextResponse.json({ shifts: store.branchHours?.[id] ?? [] });
     }
     try {
       const shifts = await getBusinessHoursSchedule({
@@ -71,6 +80,18 @@ export async function PUT(
       { error: "Invalid weekly shift schedule.", issues: parsed.error.flatten() },
       { status: 400 }
     );
+  }
+
+  if (isLocalDemoMode()) {
+    const store = readLocalStore();
+    const biz = store.businesses.find(
+      (b) => b.id === id && b.organizationId === user.organizationId
+    );
+    if (!biz) return NextResponse.json({ error: "Branch not found." }, { status: 404 });
+    store.branchHours = store.branchHours ?? {};
+    store.branchHours[id] = parsed.data.shifts;
+    writeLocalStore(store);
+    return NextResponse.json({ slug: biz.slug, shifts: parsed.data.shifts }, { status: 200 });
   }
 
   try {

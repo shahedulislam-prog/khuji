@@ -258,7 +258,13 @@ export default function MerchantDashboardPage() {
       </div>
     );
   }
-  if (!data) return <p className="text-sm text-slate-500">Loading tenant-scoped merchant analytics...</p>;
+  if (!data) {
+    return (
+      <div className="khuji-page-gutter py-10">
+        <p className="text-sm text-moss">Loading tenant-scoped merchant analytics...</p>
+      </div>
+    );
+  }
 
   const tickets = data.tickets.filter((ticket) => ticketFilter === "all" || ticket.status === ticketFilter);
   const badgeUrl = selectedBranch ? `${baseUrl}/api/badges/${encodeURIComponent(selectedBranch.slug)}` : "";
@@ -268,37 +274,61 @@ export default function MerchantDashboardPage() {
     : "";
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="khuji-page-gutter space-y-6 py-8">
+      <header className="flex flex-wrap items-end justify-between gap-4 rounded-[20px] border border-mist bg-white p-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Merchant Workspace</h1>
-          <p className="mt-1 text-sm text-slate-500">Tenant-scoped business insights and customer recovery.</p>
+          <p className="inline-flex rounded-full bg-lime px-3 py-0.5 text-[10px] font-bold uppercase tracking-wide text-pine">
+            Merchant B2B Workspace
+          </p>
+          <h1 className="mt-2 font-display text-3xl font-semibold text-pine">
+            Manage &amp; Grow Your Business
+          </h1>
+          <p className="mt-1 text-sm text-moss">
+            Loyalty cards, counter stamping, offers, AI customer segments, and branch operations.
+          </p>
         </div>
-        {data.branches.length > 0 && (
-          <label className="text-xs font-semibold text-slate-600">
-            Selected branch
-            <select
-              value={branchId}
-              onChange={(event) => setBranchId(event.target.value)}
-              className="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+        <div className="flex flex-wrap items-center gap-3">
+          {data.branches.length > 0 && (
+            <label className="text-xs font-semibold text-pine">
+              Active branch
+              <select
+                value={branchId}
+                onChange={(event) => setBranchId(event.target.value)}
+                className="ml-2 rounded-xl border border-mist bg-cream px-3 py-2 text-sm font-medium text-pine outline-none"
+              >
+                {data.branches.map((branch) => (
+                  <option key={branch.id} value={branch.id}>
+                    {branch.nameEn} · {branch.areaSlug}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {selectedBranch && (
+            <a
+              href={`/p/${selectedBranch.slug}`}
+              className="inline-flex h-10 items-center rounded-full border border-mist bg-cream px-4 text-xs font-semibold text-pine hover:bg-sage"
             >
-              {data.branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>{branch.nameEn} · {branch.areaSlug}</option>
-              ))}
-            </select>
-          </label>
-        )}
+              View Public Page ↗
+            </a>
+          )}
+        </div>
       </header>
 
-      <nav className="flex flex-wrap gap-2 border-b border-slate-200" aria-label="Merchant workspace tabs">
+      <nav
+        className="flex flex-wrap gap-2 rounded-[16px] border border-mist bg-white p-2"
+        aria-label="Merchant workspace tabs"
+      >
         {TABS.map(([id, label]) => (
           <button
             key={id}
             type="button"
             aria-current={tab === id ? "page" : undefined}
             onClick={() => setTab(id)}
-            className={`border-b-2 px-3 py-2 text-sm font-semibold ${
-              tab === id ? "border-brand-600 text-brand-700" : "border-transparent text-slate-500 hover:text-slate-800"
+            className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+              tab === id
+                ? "bg-pine text-lime shadow-sm"
+                : "text-moss hover:bg-sage hover:text-pine"
             }`}
           >
             {label}
@@ -323,8 +353,8 @@ export default function MerchantDashboardPage() {
               </div>
             ))}
           </div>
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="mb-3 text-sm font-bold text-slate-800">30-day review and verified volume</h2>
+          <section className="rounded-xl border border-mist bg-white p-5">
+            <h2 className="mb-3 text-sm font-bold text-pine">30-day review and verified volume</h2>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data.dailyTrend}>
@@ -332,10 +362,27 @@ export default function MerchantDashboardPage() {
                   <XAxis dataKey="day" />
                   <YAxis />
                   <Tooltip />
-                  <Area type="monotone" dataKey="review_count" name="Reviews" stroke="#059669" fill="#d1fae5" />
-                  <Area type="monotone" dataKey="verified_count" name="Verified" stroke="#0f766e" fill="#99f6e4" />
+                  <Area type="monotone" dataKey="review_count" name="Reviews" stroke="#103830" fill="#E8F0E0" />
+                  <Area type="monotone" dataKey="verified_count" name="Verified" stroke="#103830" fill="#D0E870" />
                 </AreaChart>
               </ResponsiveContainer>
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-mist bg-white p-5">
+            <h2 className="mb-3 text-sm font-bold text-pine">Your Branches</h2>
+            <div className="grid gap-3 md:grid-cols-3">
+              {data.branches.map((branch) => (
+                <div key={branch.id} className="rounded-xl border border-mist bg-cream p-4">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-moss">
+                    {branch.areaSlug}
+                  </p>
+                  <p className="mt-1 font-semibold text-pine">{branch.nameEn}</p>
+                  <p className="mt-2 text-xs text-moss">
+                    ★ {branch.averageRating} · {branch.ratingCount} reviews ({branch.verifiedRatingCount ?? 0} verified)
+                  </p>
+                </div>
+              ))}
             </div>
           </section>
         </section>

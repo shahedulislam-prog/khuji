@@ -123,6 +123,24 @@ export interface LocalReview {
   createdAt: string;
 }
 
+export interface LocalTicket {
+  id: string;
+  businessId: string;
+  organizationId: string;
+  reviewId: string | null;
+  status: "open" | "replied" | "resolved";
+  channel: string;
+  customerSummary: string;
+  merchantReplyText: string | null;
+  createdAt: string;
+}
+
+export interface LocalShift {
+  dayOfWeek: number;
+  openTime: string;
+  closeTime: string;
+}
+
 export interface LocalStoreState {
   organizations: Array<{ id: string; brandName: string }>;
   businesses: LocalBusiness[];
@@ -134,9 +152,11 @@ export interface LocalStoreState {
   transactions: LocalLoyaltyTx[];
   offers: LocalOffer[];
   reviews: LocalReview[];
+  tickets?: LocalTicket[];
+  branchHours?: Record<string, LocalShift[]>;
 }
 
-const STORE_PATH = path.join(os.tmpdir(), "khuji-local-store-v1.json");
+const STORE_PATH = path.join(os.tmpdir(), "khuji-local-store-v2.json");
 
 const ORG_SUNDAY_ID = "01940000-0000-7000-8000-000000000001";
 const ORG_NORTHEND_ID = "01940000-0000-7000-8000-000000000002";
@@ -232,6 +252,30 @@ function createInitialState(): LocalStoreState {
     organizationId: null,
   };
 
+  const extraCustomers: LocalUser[] = [
+    {
+      id: "01940000-0000-7000-8000-200000000003",
+      email: "rafi@banani.bd",
+      displayName: "Rafi Ahmed",
+      role: "consumer",
+      organizationId: null,
+    },
+    {
+      id: "01940000-0000-7000-8000-200000000004",
+      email: "maya@dhanmondi.bd",
+      displayName: "Maya Chowdhury",
+      role: "consumer",
+      organizationId: null,
+    },
+    {
+      id: "01940000-0000-7000-8000-200000000005",
+      email: "nabil@gulshan.bd",
+      displayName: "Nabil Hasan",
+      role: "consumer",
+      organizationId: null,
+    },
+  ];
+
   const programs: LocalLoyaltyProgram[] = [
     {
       id: "01940000-0000-7000-8000-300000000001",
@@ -274,6 +318,8 @@ function createInitialState(): LocalStoreState {
     },
   ];
 
+  const daysAgoIso = (days: number) => new Date(Date.now() - days * 86400_000).toISOString();
+
   const cards: LocalLoyaltyCard[] = [
     {
       id: "01940000-0000-7000-8000-400000000001",
@@ -287,8 +333,53 @@ function createInitialState(): LocalStoreState {
       lifetimeSpendBdt: 2450,
       rewardsRedeemed: 0,
       tier: "silver",
-      lastActivityAt: now,
-      createdAt: now,
+      lastActivityAt: daysAgoIso(3),
+      createdAt: daysAgoIso(45),
+    },
+    {
+      id: "01940000-0000-7000-8000-400000000002",
+      programId: programs[0]!.id,
+      organizationId: ORG_SUNDAY_ID,
+      userId: extraCustomers[0]!.id,
+      cardCode: "KJ-771904",
+      stampsBalance: 4,
+      pointsBalance: 890,
+      lifetimeVisits: 12,
+      lifetimeSpendBdt: 7800,
+      rewardsRedeemed: 1,
+      tier: "gold",
+      lastActivityAt: daysAgoIso(2),
+      createdAt: daysAgoIso(90),
+    },
+    {
+      id: "01940000-0000-7000-8000-400000000003",
+      programId: programs[0]!.id,
+      organizationId: ORG_SUNDAY_ID,
+      userId: extraCustomers[1]!.id,
+      cardCode: "KJ-550132",
+      stampsBalance: 2,
+      pointsBalance: 180,
+      lifetimeVisits: 4,
+      lifetimeSpendBdt: 1950,
+      rewardsRedeemed: 0,
+      tier: "silver",
+      lastActivityAt: daysAgoIso(38),
+      createdAt: daysAgoIso(75),
+    },
+    {
+      id: "01940000-0000-7000-8000-400000000004",
+      programId: programs[0]!.id,
+      organizationId: ORG_SUNDAY_ID,
+      userId: extraCustomers[2]!.id,
+      cardCode: "KJ-310944",
+      stampsBalance: 1,
+      pointsBalance: 60,
+      lifetimeVisits: 1,
+      lifetimeSpendBdt: 420,
+      rewardsRedeemed: 0,
+      tier: "member",
+      lastActivityAt: daysAgoIso(1),
+      createdAt: daysAgoIso(1),
     },
   ];
 
@@ -374,6 +465,42 @@ function createInitialState(): LocalStoreState {
     },
   ];
 
+  const tickets: LocalTicket[] = [
+    {
+      id: "01940000-0000-7000-8000-800000000001",
+      businessId: businesses[0]!.id,
+      organizationId: ORG_SUNDAY_ID,
+      reviewId: null,
+      status: "open",
+      channel: "qr_private",
+      customerSummary: "Espresso shot tasted slightly bitter around 4 PM rush.",
+      merchantReplyText: null,
+      createdAt: daysAgoIso(1),
+    },
+    {
+      id: "01940000-0000-7000-8000-800000000002",
+      businessId: businesses[13]!.id,
+      organizationId: ORG_SUNDAY_ID,
+      reviewId: null,
+      status: "replied",
+      channel: "qr_private",
+      customerSummary: "Wait time was 25 minutes on Friday evening.",
+      merchantReplyText: "Thank you for flagging this — we added an extra table runner for Friday evenings.",
+      createdAt: daysAgoIso(4),
+    },
+  ];
+
+  const defaultShifts: LocalShift[] = [
+    { dayOfWeek: 0, openTime: "09:00", closeTime: "22:00" },
+    { dayOfWeek: 1, openTime: "09:00", closeTime: "22:00" },
+    { dayOfWeek: 2, openTime: "09:00", closeTime: "22:00" },
+    { dayOfWeek: 3, openTime: "09:00", closeTime: "22:00" },
+    { dayOfWeek: 4, openTime: "09:00", closeTime: "22:00" },
+    { dayOfWeek: 5, openTime: "09:00", closeTime: "12:30" },
+    { dayOfWeek: 5, openTime: "14:30", closeTime: "22:00" },
+    { dayOfWeek: 6, openTime: "09:00", closeTime: "23:00" },
+  ];
+
   return {
     organizations: [
       { id: ORG_SUNDAY_ID, brandName: "Sunday Hospitality Group" },
@@ -381,7 +508,7 @@ function createInitialState(): LocalStoreState {
       { id: ORG_KACCHI_ID, brandName: "Kacchi Bhai" },
     ],
     businesses,
-    users: [demoMerchantUser, demoConsumerUser],
+    users: [demoMerchantUser, demoConsumerUser, ...extraCustomers],
     sessions: [],
     otps: [],
     programs,
@@ -389,6 +516,12 @@ function createInitialState(): LocalStoreState {
     transactions,
     offers,
     reviews,
+    tickets,
+    branchHours: {
+      [businesses[0]!.id]: defaultShifts,
+      [businesses[3]!.id]: defaultShifts,
+      [businesses[13]!.id]: defaultShifts,
+    },
   };
 }
 
