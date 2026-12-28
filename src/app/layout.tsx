@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Fraunces, Inter } from "next/font/google";
 import { UserMenuIsland } from "@/components/UserMenuIsland";
+import { HeaderNav } from "@/components/HeaderNav";
 import { LanguageProvider } from "@/components/LanguageProvider";
-import { FOOTER_COLUMNS, HEADER_NAV } from "@/lib/frontend-catalog";
+import { FOOTER_COLUMNS } from "@/lib/frontend-catalog";
 import "./globals.css";
 
 const inter = Inter({
@@ -39,17 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/" className="font-display text-[32px] font-bold leading-none tracking-tight text-pine">
                   khuji.<span className="ml-1 align-middle text-sm font-sans font-semibold">খুঁজি</span>
                 </Link>
-                <nav aria-label="Primary" className="hidden items-center gap-6 text-sm text-pine md:flex">
-                  {HEADER_NAV.map((item, index) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={index === 0 ? "font-semibold" : "font-normal"}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </nav>
+                <HeaderNav />
               </div>
               <UserMenuIsland />
             </div>
